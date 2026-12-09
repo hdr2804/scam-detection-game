@@ -3,247 +3,373 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>SCAM OR LEGIT? — The AI Scam Detection Game · POIDH Bounty #1586</title>
-<meta name="description" content="A 15-round timed browser game that trains you to spot phishing, fake airdrops, deepfake voice notes, AI impersonators and the legit messages hiding among them. 24 hand-written scenarios, red-flag hunts, and a Scam Spotter rank at the end.">
+<title>FRAUD DESK — Your First Shift · The AI Scam Detection Game · POIDH Bounty #1586</title>
+<meta name="description" content="Clock in at the Fraud Desk. Work a shift on a simulated phone: phishing emails, drainer DMs, voice-clone voice notes and deepfake video calls land in your inbox. Stamp them SCAM or LEGIT, tap the evidence, and file your shift report. 24 hand-written scenarios, 15 cases per shift.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="SCAM OR LEGIT? — The AI Scam Detection Game">
-<meta property="og:description" content="15 timed rounds. 24 realistic scams & legit traps. Can you spot the red flags before they spot you? Built for POIDH Bounty #1586.">
+<meta property="og:title" content="FRAUD DESK — Your First Shift · The AI Scam Detection Game">
+<meta property="og:description" content="A simulated phone. 15 cases per shift. Phishing, deepfakes, AI impostors — and legit messages that look shady. Stamp the verdict, tap the evidence. Built for POIDH Bounty #1586.">
 <meta property="og:url" content="https://hdr2804.github.io/scam-detection-game/">
 <meta property="og:image" content="https://hdr2804.github.io/scam-detection-game/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="SCAM OR LEGIT? — The AI Scam Detection Game">
-<meta name="twitter:description" content="Phishing, deepfakes, AI impostors — and legit messages that look shady. 15 rounds, 3 lives, one rank. POIDH Bounty #1586.">
+<meta name="twitter:title" content="FRAUD DESK — Your First Shift · AI Scam Detection Game">
+<meta name="twitter:description" content="Work the Fraud Desk: stamp SCAM or LEGIT on realistic phishing, voice clones and deepfake calls. 15 cases, 3 trust hearts, one shift report. POIDH Bounty #1586.">
 <meta name="twitter:image" content="https://hdr2804.github.io/scam-detection-game/og.png">
 <style>
   :root{
-    --bg:#0b0e1a; --panel:#151a2e; --panel2:#1c2340; --ink:#eef1ff; --muted:#9aa3c7;
-    --red:#ff4d5e; --red-dk:#c22536; --green:#2fe08c; --green-dk:#0f9d63;
-    --gold:#ffd23e; --blue:#4da3ff; --line:#2a3260;
+    --paper:#f6f1e3; --paper2:#efe7d2; --card:#fffdf4; --ink:#211d16; --ink2:#5c5546;
+    --red:#d92b2b; --red-dk:#a11616; --green:#178a52; --green-dk:#0f6a3e;
+    --amber:#e9a400; --amber-soft:#fbeec4; --line:#211d16;
+    --mono:ui-monospace,"Courier New",Courier,Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
   }
   *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{height:100%}
   body{
-    background:radial-gradient(1200px 700px at 50% -10%,#1d2650 0%,var(--bg) 55%);
-    color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:
+      repeating-linear-gradient(0deg, rgba(33,29,22,.05) 0 1px, transparent 1px 28px),
+      repeating-linear-gradient(90deg, rgba(33,29,22,.05) 0 1px, transparent 1px 28px),
+      #ddd3b8;
+    color:var(--ink); font-family:var(--sans);
     display:flex; justify-content:center; min-height:100dvh;
     padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom);
   }
-  #app{width:100%; max-width:520px; display:flex; flex-direction:column; min-height:100dvh; position:relative}
-  /* ---------- HUD ---------- */
-  #hud{display:none; padding:12px 16px 8px; }
+  #app{width:100%; max-width:520px; display:flex; flex-direction:column; min-height:100dvh; position:relative;
+    background:linear-gradient(180deg,#e7ddc2,#d9cfb0); box-shadow:0 0 0 1px rgba(33,29,22,.25), 0 0 44px rgba(33,29,22,.25)}
+  /* ---------- Desk header ---------- */
+  #deskbar{display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:10px 14px 8px; border-bottom:3px double var(--ink); font-family:var(--mono)}
+  #deskbar .brand{font-weight:700; letter-spacing:.12em; font-size:15px}
+  #deskbar .brand .dot{color:var(--red)}
+  #deskbar .dept{font-size:10px; letter-spacing:.14em; color:var(--ink2); text-align:right; line-height:1.5}
+  /* ---------- HUD (desk instruments) ---------- */
+  #hud{display:none; padding:10px 14px 4px; font-family:var(--mono)}
   #hud.on{display:block}
-  .hudrow{display:flex; align-items:flex-end; justify-content:space-between; gap:10px}
-  .hudlabel{font-size:10px; letter-spacing:.18em; color:var(--muted); font-weight:700}
-  #score{font-size:34px; font-weight:900; line-height:1; font-variant-numeric:tabular-nums}
-  #streak{font-size:13px; font-weight:800; color:var(--gold); min-height:18px; text-align:center}
-  #lives{font-size:19px; letter-spacing:2px; text-align:right}
-  #bestline{font-size:10px; color:var(--muted); text-align:right; font-weight:700; letter-spacing:.08em}
-  #roundline{display:flex; justify-content:space-between; font-size:11px; color:var(--muted); font-weight:700; letter-spacing:.1em; margin-top:8px}
-  #timerwrap{height:8px; background:#232a4d; border-radius:99px; overflow:hidden; margin-top:5px}
-  #timerbar{height:100%; width:100%; background:linear-gradient(90deg,var(--green),var(--gold)); border-radius:99px}
-  #timerbar.low{background:linear-gradient(90deg,var(--red),#ff8a5e)}
+  .hudgrid{display:grid; grid-template-columns:1fr auto 1fr; align-items:start; gap:8px}
+  .inst .lab{font-size:9.5px; letter-spacing:.18em; color:var(--ink2); font-weight:700}
+  #caseNo{font-size:21px; font-weight:700; line-height:1.1}
+  #tierTag{font-size:10px; font-weight:700; letter-spacing:.08em; background:var(--ink); color:var(--paper);
+    display:inline-block; padding:2px 6px; margin-top:3px}
+  #scoreBox{text-align:center}
+  #score{font-size:30px; font-weight:700; line-height:1; font-variant-numeric:tabular-nums}
+  #streak{font-size:11.5px; font-weight:700; color:var(--red-dk); min-height:15px; margin-top:2px}
+  #trustBox{text-align:right}
+  #trust{font-size:17px; letter-spacing:1px; line-height:1.2}
+  #bestline{font-size:10px; color:var(--ink2); font-weight:700; letter-spacing:.06em; margin-top:2px}
+  #shiftwrap{margin-top:9px}
+  #shiftlab{display:flex; justify-content:space-between; font-size:9.5px; letter-spacing:.16em; color:var(--ink2); font-weight:700}
+  #shiftbar{display:flex; gap:3px; margin-top:4px}
+  #shiftbar .seg{flex:1; height:9px; border:2px solid var(--ink); background:var(--card)}
+  #shiftbar .seg.done{background:var(--amber)}
+  #shiftbar .seg.now{background:var(--red)}
+  #timerow{display:flex; justify-content:space-between; align-items:baseline; margin-top:8px; font-size:10px; letter-spacing:.14em; color:var(--ink2); font-weight:700}
+  #timeTxt{font-size:14px; color:var(--ink)}
+  #timeTxt.low{color:var(--red)}
+  #timewrap{height:7px; border:2px solid var(--ink); background:var(--card); margin-top:3px}
+  #timebar{height:100%; width:100%; background:repeating-linear-gradient(45deg,var(--amber) 0 8px,#d18f00 8px 16px)}
+  #timebar.low{background:repeating-linear-gradient(45deg,var(--red) 0 8px,#b31f1f 8px 16px)}
   /* ---------- Screens ---------- */
-  .screen{display:none; flex:1; flex-direction:column; padding:8px 16px 16px}
+  .screen{display:none; flex:1; flex-direction:column; padding:10px 14px 16px}
   .screen.on{display:flex}
-  /* ---------- Start ---------- */
-  #start{align-items:center; text-align:center; justify-content:center; gap:14px; padding-top:28px}
-  .logo{font-size:52px}
-  h1.title{font-size:37px; font-weight:900; line-height:1.08; letter-spacing:-.01em}
-  h1.title .q-red{color:var(--red)} h1.title .q-green{color:var(--green)}
-  .tagline{color:var(--muted); font-size:15px; line-height:1.5; max-width:400px}
-  .howto{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px 16px; text-align:left; font-size:13.5px; line-height:1.65; max-width:420px; width:100%}
-  .howto b{color:var(--gold)}
-  .bigbtn{
-    appearance:none; border:none; cursor:pointer; width:100%; max-width:420px;
-    padding:17px 20px; border-radius:16px; font-size:18px; font-weight:900; letter-spacing:.02em;
-    color:#131022; background:linear-gradient(180deg,#ffe066,var(--gold));
-    box-shadow:0 6px 0 #b8912a, 0 12px 24px rgba(0,0,0,.35); transition:transform .06s, box-shadow .06s;
-  }
-  .bigbtn:active{transform:translateY(4px); box-shadow:0 2px 0 #b8912a, 0 6px 12px rgba(0,0,0,.35)}
-  .minibtn{
-    appearance:none; cursor:pointer; padding:12px 16px; border-radius:12px; font-size:14px; font-weight:800;
-    background:var(--panel2); color:var(--ink); border:1px solid var(--line); text-decoration:none; display:inline-block; text-align:center;
-  }
-  .minibtn:active{transform:translateY(2px)}
-  /* ---------- Message card ---------- */
-  #card{
-    background:#f4f6ff; color:#141830; border-radius:18px; overflow:hidden;
-    box-shadow:0 18px 40px rgba(0,0,0,.45); margin-top:6px;
-  }
-  #card.shake{animation:shake .4s}
-  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
-  #card.pop{animation:pop .35s}
-  @keyframes pop{0%{transform:scale(.97)}60%{transform:scale(1.015)}100%{transform:scale(1)}}
-  .chanbar{display:flex; align-items:center; gap:8px; padding:10px 14px; font-size:12px; font-weight:800; letter-spacing:.06em; color:#fff}
-  .chan-email{background:#3b5bdb}.chan-sms{background:#0f9d63}.chan-dm{background:#7b3fe4}
-  .chan-site{background:#36405e}.chan-call{background:#c22536}.chan-social{background:#e8590c}
-  .cardbody{padding:14px 16px 16px}
-  .fromline{font-size:13px; color:#4a5170; margin-bottom:2px; word-break:break-word}
-  .fromline b{color:#141830}
-  .subjline{font-size:16.5px; font-weight:800; margin:4px 0 8px; line-height:1.3}
-  .urlbar{background:#e3e8fa; border-radius:8px; padding:7px 10px; font-size:12.5px; color:#33406e; margin-bottom:10px; word-break:break-all; font-family:ui-monospace,Menlo,Consolas,monospace}
-  .msgtext{font-size:15.5px; line-height:1.55; white-space:pre-wrap; word-break:break-word}
-  .bubble{background:#e8f7ee; border:1px solid #bfe8d2; border-radius:14px; padding:11px 13px}
-  .bubble.dm{background:#f0eafd; border-color:#d8c8f7}
-  .bubble.call{background:#fdeef0; border-color:#f6ccd2; font-style:italic}
-  /* ---------- Verdict buttons ---------- */
+  /* ---------- Start: case-file folder / duty roster ---------- */
+  #start{padding-top:16px}
+  .folder{position:relative; margin-top:14px}
+  .foldertab{position:absolute; top:-13px; left:14px; background:#e3c878; border:2.5px solid var(--ink); border-bottom:none;
+    border-radius:8px 10px 0 0; padding:4px 14px 6px; font-family:var(--mono); font-size:11px; font-weight:700; letter-spacing:.14em}
+  .folderbody{background:#efd9a0; border:2.5px solid var(--ink); border-radius:4px 12px 12px 12px;
+    box-shadow:6px 6px 0 rgba(33,29,22,.85); padding:12px 12px 14px}
+  .roster{background:var(--card); border:2px solid var(--ink); padding:18px 18px 16px; position:relative;
+    background-image:repeating-linear-gradient(0deg, transparent 0 27px, rgba(33,29,22,.07) 27px 28px)}
+  .roster .formno{font-family:var(--mono); font-size:10px; letter-spacing:.16em; color:var(--ink2); display:flex; justify-content:space-between}
+  .roster h1{font-family:var(--mono); font-size:34px; letter-spacing:.02em; line-height:1.05; margin:10px 0 2px; text-transform:uppercase}
+  .roster h1 .rd{color:var(--red)}
+  .roster .sub{font-family:var(--mono); font-size:13px; letter-spacing:.22em; color:var(--ink2); margin-bottom:10px}
+  .roster .tagline{font-size:14.5px; line-height:1.55; color:#37322a}
+  .roster .tagline i{color:var(--red-dk)}
+  .brief{margin:14px 0 4px; border-top:2px dashed var(--ink2); padding-top:12px; font-size:13.5px; line-height:1.75}
+  .brief b{font-family:var(--mono); font-size:12.5px; background:var(--amber-soft); padding:0 4px; border:1px solid rgba(33,29,22,.4)}
+  .clockin{appearance:none; cursor:pointer; width:100%; margin-top:14px; padding:16px 18px;
+    font-family:var(--mono); font-size:18px; font-weight:700; letter-spacing:.1em; color:var(--paper);
+    background:var(--red); border:3px solid var(--ink); border-radius:6px; box-shadow:5px 5px 0 var(--ink);
+    transition:transform .06s, box-shadow .06s}
+  .clockin:active{transform:translate(3px,3px); box-shadow:2px 2px 0 var(--ink)}
+  .fineprint{font-family:var(--mono); font-size:10.5px; color:var(--ink2); text-align:center; margin-top:12px; line-height:1.6; letter-spacing:.04em}
+  /* ---------- Phone frame ---------- */
+  #phoneWrap{display:flex; flex-direction:column; align-items:stretch}
+  #phone{position:relative; background:#141210; border-radius:34px; padding:10px; border:3px solid var(--ink);
+    box-shadow:7px 7px 0 rgba(33,29,22,.85); margin-top:8px}
+  #phScreen{position:relative; background:#ece7da; border-radius:25px; overflow:hidden; display:flex; flex-direction:column; min-height:430px}
+  #phone.arrive #phScreen{animation:arrive .38s ease-out}
+  @keyframes arrive{0%{transform:translateY(16px); opacity:.4}100%{transform:translateY(0); opacity:1}}
+  #phone.shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
+  #phStatus{display:flex; justify-content:space-between; align-items:center; padding:7px 16px 5px;
+    font-family:var(--mono); font-size:11px; font-weight:700; background:#141210; color:#f2ead6}
+  #phStatus .notch{width:74px; height:15px; background:#000; border-radius:8px}
+  /* app chrome */
+  #appBar{display:flex; align-items:center; gap:8px; padding:9px 12px; color:#fff; font-family:var(--sans)}
+  #appBar .appIcon{font-size:17px}
+  #appBar .appName{font-weight:800; font-size:14.5px; letter-spacing:.01em}
+  #appBar .appSub{font-size:10.5px; opacity:.85; margin-left:auto; font-family:var(--mono)}
+  .sk-mail #appBar{background:#33539e}.sk-sms #appBar{background:#1f8a4c}.sk-wa #appBar{background:#075e54}
+  .sk-tg #appBar{background:#229ed6}.sk-ig #appBar{background:linear-gradient(45deg,#833ab4,#c13584,#e1306c)}
+  .sk-x #appBar{background:#000}.sk-slack #appBar{background:#350d36}.sk-browser #appBar{background:#3c4454}
+  .sk-social #appBar{background:#e8590c}.sk-live #appBar{background:#b3001b}.sk-call #appBar{background:#5b2333}
+  .sk-voice #appBar{background:#075e54}.sk-video #appBar{background:#20242e}
+  /* contact / sender header */
+  #fromRow{display:flex; align-items:center; gap:10px; padding:10px 12px 8px; background:rgba(255,255,255,.65); border-bottom:1.5px solid rgba(33,29,22,.18)}
+  #avatar{flex:none; width:38px; height:38px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    font-family:var(--mono); font-weight:700; font-size:14px; color:#fff; border:2px solid rgba(33,29,22,.35)}
+  #fromMain{flex:1; min-width:0}
+  #segFrom{font-weight:800; font-size:14.5px; line-height:1.25; word-break:break-word}
+  #fromMeta{font-size:11px; color:var(--ink2); font-family:var(--mono); margin-top:1px}
+  .badge{font-size:9px; font-family:var(--mono); font-weight:700; letter-spacing:.08em; padding:2px 5px; border:1.5px solid currentColor; border-radius:3px; white-space:nowrap}
+  .badge.ok{color:var(--green-dk)} .badge.no{color:var(--red-dk)}
+  /* message area */
+  #phBody{flex:1; padding:12px 12px 14px; overflow:hidden; position:relative}
+  .sk-chatbg{background:linear-gradient(180deg,#e5ddd0,#ece4d2)}
+  .sk-mailbg{background:#f7f4ec}.sk-browserbg{background:#eef0f2}.sk-darkbg{background:#171a21;color:#e8e6df}
+  #segSubj{font-size:16.5px; font-weight:800; line-height:1.3; margin-bottom:8px}
+  #segSubj:empty{display:none}
+  #urlRow{display:flex; align-items:center; gap:7px; background:#fff; border:2px solid rgba(33,29,22,.55); border-radius:99px;
+    padding:6px 12px; font-family:var(--mono); font-size:12px; color:#33406e; margin-bottom:10px; word-break:break-all}
+  #urlRow .lock{flex:none}
+  #segBody{font-size:15px; line-height:1.55; white-space:pre-wrap; word-break:break-word}
+  #segBody.bub{background:#fff; border:2px solid rgba(33,29,22,.28); border-radius:4px 14px 14px 14px; padding:10px 12px;
+    box-shadow:3px 3px 0 rgba(33,29,22,.18); max-width:94%}
+  .sk-wa #segBody.bub,.sk-sms #segBody.bub{background:#dcf8c6; border-color:rgba(20,90,40,.35)}
+  .sk-tg #segBody.bub{background:#fff}
+  .sk-x #segBody.bub{background:#1d2129; color:#e8e6df; border-color:#3a4152}
+  #segBody.mailbody{background:transparent}
+  #segBody.pagecard{background:#fff; border:2px solid rgba(33,29,22,.3); border-radius:10px; padding:12px}
+  #segBody.postcard{background:#fff; border:2px solid rgba(33,29,22,.3); border-radius:12px; padding:12px}
+  .sk-darkbg #segBody.postcard{background:#1d2129; color:#e8e6df}
+  .deco{margin-bottom:10px}
+  .voicebar{display:flex; align-items:center; gap:10px; background:#fff; border:2px solid rgba(20,90,40,.4); border-radius:99px; padding:8px 12px}
+  .voicebar .play{flex:none; width:34px; height:34px; border-radius:50%; background:#25d366; color:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; border:2px solid rgba(33,29,22,.3)}
+  .voicebar .wave{flex:1; display:flex; align-items:center; gap:2.5px; height:26px}
+  .voicebar .wave i{flex:1; background:#7a8b74; border-radius:2px; display:block}
+  .voicebar .dur{font-family:var(--mono); font-size:11px; color:var(--ink2)}
+  .videogrid{display:grid; grid-template-columns:1fr 1fr; gap:6px}
+  .videotile{aspect-ratio:4/3; border-radius:10px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+    font-family:var(--mono); font-size:10px; color:#e8e6df; border:2px solid rgba(255,255,255,.25)}
+  .videotile .face{font-size:30px}
+  .videotile.big{grid-column:1/-1; aspect-ratio:16/8; background:linear-gradient(135deg,#2b3245,#171b26)}
+  .videotile.small{background:linear-gradient(135deg,#3a4152,#22262f)}
+  .callbtns{display:flex; justify-content:center; gap:22px; margin-top:10px; font-size:19px}
+  .transcriptTag{font-family:var(--mono); font-size:9.5px; letter-spacing:.14em; color:var(--ink2); margin-bottom:6px}
+  /* ---------- THE STAMP ---------- */
+  #stamp{position:absolute; inset:0; display:none; align-items:center; justify-content:center; pointer-events:none; z-index:6}
+  #stamp.on{display:flex}
+  #stampIn{font-family:var(--mono); font-weight:700; text-transform:uppercase; letter-spacing:.06em;
+    font-size:37px; padding:8px 20px 10px; border:5px solid currentColor; border-radius:8px;
+    transform:rotate(-13deg); background:rgba(255,253,244,.82); text-align:center; line-height:1.05}
+  #stampIn small{display:block; font-size:11px; letter-spacing:.3em; margin-top:3px}
+  #stamp.scam{color:var(--red)} #stamp.legit{color:var(--green)}
+  #stamp.slam #stampIn{animation:slam .32s cubic-bezier(.2,2.4,.4,1)}
+  @keyframes slam{0%{transform:rotate(-13deg) scale(2.6); opacity:0}60%{opacity:1}100%{transform:rotate(-13deg) scale(1); opacity:1}}
+  #stamp.mini{justify-content:flex-end; align-items:flex-start; padding:52px 10px 0 0}
+  #stamp.mini #stampIn{font-size:16px; border-width:3px; padding:3px 9px 4px; animation:none}
+  #stamp.mini #stampIn small{display:none}
+  /* ---------- Verdict stamp-pads ---------- */
   #verdicts{display:flex; gap:12px; margin-top:14px}
-  .vbtn{
-    flex:1; appearance:none; border:none; cursor:pointer; padding:19px 8px; border-radius:16px;
-    font-size:19px; font-weight:900; color:#fff; letter-spacing:.02em; transition:transform .06s, box-shadow .06s;
-  }
-  .vbtn small{display:block; font-size:11px; font-weight:700; opacity:.85; margin-top:3px; letter-spacing:.04em}
-  #btnScam{background:linear-gradient(180deg,#ff6373,var(--red-dk)); box-shadow:0 6px 0 #7e1420, 0 12px 22px rgba(0,0,0,.35)}
-  #btnLegit{background:linear-gradient(180deg,#3ddc97,var(--green-dk)); box-shadow:0 6px 0 #076b41, 0 12px 22px rgba(0,0,0,.35)}
-  .vbtn:active{transform:translateY(4px)}
+  .vbtn{flex:1; appearance:none; cursor:pointer; padding:15px 8px 13px; border-radius:8px;
+    font-family:var(--mono); font-size:19px; font-weight:700; letter-spacing:.04em; color:#fff;
+    border:3px solid var(--ink); transition:transform .06s, box-shadow .06s}
+  .vbtn small{display:block; font-size:10px; font-weight:700; opacity:.9; margin-top:3px; letter-spacing:.12em}
+  #btnScam{background:var(--red); box-shadow:5px 5px 0 var(--ink)}
+  #btnLegit{background:var(--green); box-shadow:5px 5px 0 var(--ink)}
+  .vbtn:active{transform:translate(3px,3px); box-shadow:2px 2px 0 var(--ink)}
   .vbtn:disabled{opacity:.45; pointer-events:none}
-  /* ---------- Flag hunt ---------- */
-  #huntbar{display:none; margin-top:14px; background:var(--panel); border:1px dashed var(--gold); border-radius:14px; padding:12px 14px}
+  /* ---------- Evidence (flag hunt) ---------- */
+  #huntbar{display:none; margin-top:14px; background:var(--amber-soft); border:2.5px dashed var(--ink); border-radius:6px; padding:11px 13px}
   #huntbar.on{display:block}
-  #huntbar .hb-title{font-size:13px; font-weight:900; color:var(--gold); letter-spacing:.05em}
-  #huntbar .hb-sub{font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.45}
-  #huntcount{color:var(--ink); font-weight:900}
-  .flagspot{border-bottom:3px dotted #e8a100; border-radius:4px; padding:0 1px; cursor:pointer; background:rgba(255,210,62,.18)}
-  .flagspot.found{background:var(--gold); color:#141830; border-bottom-color:#141830; font-weight:800}
+  #huntbar .hb-title{font-family:var(--mono); font-size:13px; font-weight:700; letter-spacing:.05em}
+  #huntbar .hb-sub{font-size:12.5px; color:#4d4636; margin-top:3px; line-height:1.5}
+  #huntcount{font-weight:700; font-family:var(--mono)}
+  .flagspot{border-bottom:3px dotted #c07f00; border-radius:3px; padding:0 1px; cursor:pointer; background:rgba(233,164,0,.22)}
+  .flagspot.found{background:var(--amber); color:var(--ink); border-bottom:3px solid var(--ink); font-weight:800}
   .flagspot.missed{background:#ffd9dd; border-bottom-color:var(--red)}
-  /* ---------- Feedback ---------- */
-  #feedback{display:none; margin-top:14px; border-radius:16px; padding:15px 16px; line-height:1.55}
+  .donebtn{appearance:none; cursor:pointer; margin-top:10px; width:100%; padding:11px; font-family:var(--mono);
+    font-size:13.5px; font-weight:700; letter-spacing:.08em; background:var(--ink); color:var(--paper);
+    border:2.5px solid var(--ink); border-radius:6px; box-shadow:3px 3px 0 rgba(33,29,22,.5)}
+  .donebtn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 rgba(33,29,22,.5)}
+  /* ---------- Case note (feedback) ---------- */
+  #feedback{display:none; margin-top:14px; background:var(--card); border:2.5px solid var(--ink); border-radius:4px;
+    box-shadow:5px 5px 0 rgba(33,29,22,.7); padding:14px 15px; line-height:1.55; position:relative}
   #feedback.on{display:block}
-  #feedback.good{background:#0d2e21; border:1px solid var(--green-dk)}
-  #feedback.bad{background:#33121a; border:1px solid var(--red-dk)}
-  #fbTitle{font-size:18px; font-weight:900; margin-bottom:5px}
-  #fbTitle .pts{color:var(--gold); font-size:15px}
-  #fbBody{font-size:14px; color:#dfe4ff}
+  #feedback::before{content:"CASE NOTE"; position:absolute; top:-9px; left:12px; background:var(--card);
+    font-family:var(--mono); font-size:9.5px; font-weight:700; letter-spacing:.22em; padding:0 6px; color:var(--ink2)}
+  #feedback.good{border-color:var(--green-dk)} #feedback.bad{border-color:var(--red-dk)}
+  #fbTitle{font-family:var(--mono); font-size:16.5px; font-weight:700; margin-bottom:5px}
+  #fbTitle .pts{color:#9a6a00; font-size:14px}
+  #fbBody{font-size:14px; color:#37322a}
   #fbBody .flaglist{margin:8px 0 4px; padding-left:18px}
   #fbBody .flaglist li{margin-bottom:4px}
-  #fbBody .tip{margin-top:9px; background:rgba(255,255,255,.06); border-left:3px solid var(--gold); padding:8px 10px; border-radius:0 8px 8px 0; font-size:13px}
-  #btnNext{margin-top:14px}
-  /* ---------- End ---------- */
-  #end{align-items:center; text-align:center; gap:12px; padding-top:22px}
-  #rankEmoji{font-size:56px}
-  #rankName{font-size:30px; font-weight:900; line-height:1.15}
-  #finalScore{font-size:52px; font-weight:900; color:var(--gold); line-height:1; font-variant-numeric:tabular-nums}
-  .statgrid{display:grid; grid-template-columns:1fr 1fr; gap:9px; width:100%; max-width:420px}
-  .stat{background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:10px 8px}
-  .stat .sv{font-size:20px; font-weight:900}
-  .stat .sl{font-size:10px; letter-spacing:.14em; color:var(--muted); font-weight:700; margin-top:2px}
-  #recap{width:100%; max-width:420px; text-align:left; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:13px 15px; display:none}
+  #fbBody .tip{margin-top:9px; background:var(--amber-soft); border-left:4px solid var(--amber); padding:8px 10px; font-size:13px}
+  #btnNext{margin-top:13px}
+  /* ---------- End: SHIFT REPORT ---------- */
+  #end{padding-top:16px}
+  .report{background:var(--card); border:2.5px solid var(--ink); box-shadow:6px 6px 0 rgba(33,29,22,.85);
+    padding:18px 18px 16px; position:relative; overflow:hidden;
+    background-image:repeating-linear-gradient(0deg, transparent 0 27px, rgba(33,29,22,.06) 27px 28px)}
+  .report .formno{font-family:var(--mono); font-size:10px; letter-spacing:.16em; color:var(--ink2); display:flex; justify-content:space-between}
+  .report h2{font-family:var(--mono); font-size:24px; letter-spacing:.06em; margin:8px 0 2px; text-transform:uppercase}
+  .report .rsub{font-family:var(--mono); font-size:11px; letter-spacing:.2em; color:var(--ink2); margin-bottom:12px}
+  .rrow{display:flex; justify-content:space-between; border-bottom:1.5px dotted rgba(33,29,22,.45); padding:6px 0; font-size:14px}
+  .rrow .k{font-family:var(--mono); font-size:11px; letter-spacing:.14em; color:var(--ink2); font-weight:700; padding-top:2px}
+  .rrow .v{font-weight:800; font-variant-numeric:tabular-nums}
+  #finalScore{font-family:var(--mono); font-size:42px; font-weight:700; line-height:1}
+  #rankStamp{position:absolute; right:12px; top:88px; transform:rotate(-12deg); color:var(--red);
+    border:4.5px solid currentColor; border-radius:8px; padding:6px 14px 8px; font-family:var(--mono);
+    font-weight:700; text-transform:uppercase; letter-spacing:.05em; font-size:19px; text-align:center;
+    background:rgba(255,253,244,.75); line-height:1.1; max-width:200px}
+  #rankStamp small{display:block; font-size:9px; letter-spacing:.3em; margin-top:2px}
+  #rankStamp.green{color:var(--green)}
+  #recap{margin-top:14px; background:var(--paper2); border:2px solid var(--ink); padding:12px 14px; display:none}
   #recap.on{display:block}
-  #recap h3{font-size:13px; letter-spacing:.08em; color:var(--gold); margin-bottom:8px}
-  #recap ul{padding-left:17px; font-size:13px; line-height:1.55; color:#dfe4ff}
+  #recap h3{font-family:var(--mono); font-size:12px; letter-spacing:.1em; margin-bottom:8px}
+  #recap ul{padding-left:17px; font-size:13px; line-height:1.55}
   #recap li{margin-bottom:6px}
-  #sharecard{width:100%; max-width:420px; border-radius:14px; border:1px solid var(--line); display:none}
-  .btnrow{display:flex; gap:10px; width:100%; max-width:420px}
-  .btnrow .minibtn{flex:1}
+  #sharecard{width:100%; border:2.5px solid var(--ink); margin-top:14px; display:none; box-shadow:4px 4px 0 rgba(33,29,22,.7)}
+  .btnrow{display:flex; gap:10px; margin-top:12px}
+  .minibtn{flex:1; appearance:none; cursor:pointer; padding:12px 10px; border-radius:6px; font-family:var(--mono);
+    font-size:13px; font-weight:700; letter-spacing:.04em; background:var(--card); color:var(--ink);
+    border:2.5px solid var(--ink); text-decoration:none; display:inline-block; text-align:center; box-shadow:3px 3px 0 rgba(33,29,22,.6)}
+  .minibtn:active{transform:translate(2px,2px); box-shadow:1px 1px 0 rgba(33,29,22,.6)}
   /* ---------- Footer ---------- */
-  footer{padding:12px 16px 18px; text-align:center; font-size:12px; color:var(--muted); line-height:1.6}
-  footer a{color:var(--blue); font-weight:700; text-decoration:none}
-  #floatpts{position:absolute; font-weight:900; color:var(--gold); font-size:20px; pointer-events:none; opacity:0; text-shadow:0 2px 8px rgba(0,0,0,.6); z-index:5}
+  footer{padding:12px 16px 18px; text-align:center; font-family:var(--mono); font-size:11px; color:var(--ink2); line-height:1.7}
+  footer a{color:var(--red-dk); font-weight:700}
+  #floatpts{position:absolute; font-family:var(--mono); font-weight:700; color:#9a6a00; font-size:19px; pointer-events:none; opacity:0; z-index:8; text-shadow:0 1px 0 #fff}
   #floatpts.go{animation:floatup 1s ease-out}
   @keyframes floatup{0%{opacity:0; transform:translateY(6px)}15%{opacity:1}100%{opacity:0; transform:translateY(-42px)}}
-  @media (max-width:380px){ h1.title{font-size:32px} .vbtn{font-size:17px} }
+  @media (max-width:380px){ .roster h1{font-size:29px} .vbtn{font-size:16.5px} #stampIn{font-size:31px} #score{font-size:26px} }
 </style>
 </head>
 <body>
 <div id="app">
   <div id="floatpts"></div>
 
+  <div id="deskbar">
+    <div class="brand">🗂️ FRAUD DESK<span class="dot">.</span></div>
+    <div class="dept">CYBERCRIME INTAKE UNIT<br>SHIFT LOG · FORM FD-1586</div>
+  </div>
+
   <!-- HUD -->
   <div id="hud">
-    <div class="hudrow">
-      <div><div class="hudlabel">SCORE</div><div id="score">0</div></div>
-      <div id="streak"></div>
-      <div><div id="lives">❤️❤️❤️</div><div id="bestline">BEST 0</div></div>
+    <div class="hudgrid">
+      <div class="inst"><div class="lab">CASE FILE</div><div id="caseNo">01/15</div><span id="tierTag">TIER 1 · CLASSIC</span></div>
+      <div class="inst" id="scoreBox"><div class="lab">SCORE</div><div id="score">0</div><div id="streak"></div></div>
+      <div class="inst" id="trustBox"><div class="lab">TRUST METER</div><div id="trust">❤️❤️❤️</div><div id="bestline">BEST 0</div></div>
     </div>
-    <div id="roundline"><span id="roundtxt">ROUND 1/15</span><span id="timertxt">20s</span></div>
-    <div id="timerwrap"><div id="timerbar"></div></div>
+    <div id="shiftwrap">
+      <div id="shiftlab"><span>SHIFT PROGRESS</span><span id="shiftPct">0%</span></div>
+      <div id="shiftbar"></div>
+    </div>
+    <div id="timerow"><span>⏱ RESPONSE WINDOW</span><span id="timeTxt">20s</span></div>
+    <div id="timewrap"><div id="timebar"></div></div>
   </div>
 
   <!-- START -->
   <section id="start" class="screen on">
-    <div class="logo">🕵️</div>
-    <h1 class="title"><span class="q-red">SCAM</span> OR <span class="q-green">LEGIT?</span></h1>
-    <p class="tagline">Realistic phishing emails, fake airdrops, deepfake voice notes and AI impostors — mixed with legit messages that only <i>look</i> shady. Send this to your parents.</p>
-    <div class="howto">
-      🎯 <b>15 rounds</b>, drawn from a bank of <b>24 scenarios</b> in 3 tiers: classic scams → crypto traps → AI-era deception.<br>
-      ⏱️ Beat the clock for time bonuses. Build <b>streaks</b> for bonus points.<br>
-      🚩 Caught a scam? <b>Hunt its red flags</b> in the message for +15 each.<br>
-      ❤️ Wrong call = lose a heart. 3 hearts, that's it.<br>
-      🏆 Finish with a <b>Scam Spotter rank</b> + a report card of every flag you missed.
+    <div class="folder">
+      <div class="foldertab">📁 PERSONNEL — NEW HIRE</div>
+      <div class="folderbody">
+        <div class="roster">
+          <div class="formno"><span>FORM FD-1586</span><span>CONFIDENTIAL</span></div>
+          <h1>FRAUD<br>DESK<span class="rd">.</span></h1>
+          <div class="sub">— YOUR FIRST SHIFT —</div>
+          <p class="tagline">Welcome to the intake unit. All shift long, a phone on your desk receives the internet's worst: phishing emails, drainer DMs, voice-clone voice notes, deepfake executives — mixed with honest messages that only <i>look</i> guilty. Your job: stamp the verdict before the clock runs out.</p>
+          <div class="brief">
+            🗂️ <b>15 CASES</b> per shift, drawn from <b>24 case files</b> in 3 tiers: classic scams → crypto traps → AI-era deception.<br>
+            🔨 Stamp <b>SCAM</b> or <b>LEGIT</b> — fast, correct stamps earn time + streak bonuses.<br>
+            🔍 Caught a scam? <b>Tap the evidence</b> inside the message — every red flag you tag is +15.<br>
+            ❤️ Wrong stamp = lose trust. <b>3 hearts</b>, that's all the public gives you.<br>
+            📋 End of shift: an official <b>SHIFT REPORT</b> with your rank + every flag you missed.
+          </div>
+          <button class="clockin" id="btnStart">▶ CLOCK IN — START SHIFT</button>
+          <p class="fineprint">NO SIGN-UP · NO TRACKING · EVERY MESSAGE ON THE PHONE IS A SIMULATION — NO REAL LINKS, NO REAL LOGIN PAGES.</p>
+        </div>
+      </div>
     </div>
-    <button class="bigbtn" id="btnStart">▶ START PLAYING</button>
-    <p class="tagline" style="font-size:12px">No sign-up. No tracking. Everything on this page is a simulation — no real links, no real brands' login pages.</p>
   </section>
 
   <!-- GAME -->
   <section id="game" class="screen">
-    <div id="card">
-      <div class="chanbar" id="chanbar">✉️ EMAIL</div>
-      <div class="cardbody">
-        <div class="fromline" id="fromline"></div>
-        <div class="subjline" id="subjline"></div>
-        <div class="urlbar" id="urlbar" style="display:none"></div>
-        <div class="msgtext" id="msgtext"></div>
+    <div id="phoneWrap">
+      <div id="phone">
+        <div id="phScreen">
+          <div id="phStatus"><span>09:41</span><span class="notch"></span><span>📶 🔋</span></div>
+          <div id="appBar"><span class="appIcon" id="appIcon">✉️</span><span class="appName" id="appName">MAIL</span><span class="appSub" id="appSub">INBOX · 1 NEW</span></div>
+          <div id="fromRow">
+            <div id="avatar">?</div>
+            <div id="fromMain"><div id="segFrom"></div><div id="fromMeta"></div></div>
+            <span class="badge no" id="fromBadge">UNVERIFIED</span>
+          </div>
+          <div id="phBody">
+            <div id="segSubj"></div>
+            <div id="urlRow" style="display:none"><span class="lock">🔒</span><span id="segUrl"></span></div>
+            <div id="deco"></div>
+            <div id="segBody"></div>
+          </div>
+          <div id="stamp"><div id="stampIn">SCAM<small>VERDICT FILED</small></div></div>
+        </div>
       </div>
     </div>
 
     <div id="verdicts">
-      <button class="vbtn" id="btnScam">🚨 SCAM<small>it's a trap</small></button>
-      <button class="vbtn" id="btnLegit">✅ LEGIT<small>safe to trust</small></button>
+      <button class="vbtn" id="btnScam">🚨 STAMP: SCAM<small>IT'S A TRAP</small></button>
+      <button class="vbtn" id="btnLegit">✅ STAMP: LEGIT<small>SAFE TO TRUST</small></button>
     </div>
 
     <div id="huntbar">
-      <div class="hb-title">🚩 RED-FLAG HUNT — tap the warning signs in the message!</div>
-      <div class="hb-sub">Each flag you find: <b>+15 pts</b>. Found <span id="huntcount">0/0</span> — tap DONE when you're finished.</div>
-      <button class="minibtn" id="btnHuntDone" style="margin-top:10px; width:100%">DONE HUNTING →</button>
+      <div class="hb-title">🔍 EVIDENCE CHECK — tap the warning signs inside the message!</div>
+      <div class="hb-sub">Each red flag you tag: <b>+15 pts</b>. Tagged <span id="huntcount">0/0</span> — hit FILE EVIDENCE when you're done.</div>
+      <button class="donebtn" id="btnHuntDone">FILE EVIDENCE →</button>
     </div>
 
     <div id="feedback">
       <div id="fbTitle"></div>
       <div id="fbBody"></div>
-      <button class="bigbtn" id="btnNext">NEXT →</button>
+      <button class="clockin" id="btnNext" style="font-size:15px; padding:13px">NEXT CASE →</button>
     </div>
   </section>
 
   <!-- END -->
   <section id="end" class="screen">
-    <div id="rankEmoji">🏆</div>
-    <div>
-      <div class="hudlabel">YOUR SCAM SPOTTER RANK</div>
-      <div id="rankName">Scam Spotter</div>
+    <div class="report">
+      <div class="formno"><span>FORM FD-1586 · END OF SHIFT</span><span>FILED ✔</span></div>
+      <h2>Shift Report</h2>
+      <div class="rsub">FRAUD DESK · CYBERCRIME INTAKE UNIT</div>
+      <div id="rankStamp">Scam Spotter<small>RANK</small></div>
+      <div class="rrow"><span class="k">FINAL SCORE</span><span class="v" id="finalScore">0</span></div>
+      <div class="rrow"><span class="k">ACCURACY</span><span class="v" id="stAcc">0%</span></div>
+      <div class="rrow"><span class="k">RED FLAGS TAGGED</span><span class="v" id="stFlags">0</span></div>
+      <div class="rrow"><span class="k">BEST STREAK</span><span class="v" id="stStreak">×0</span></div>
+      <div class="rrow"><span class="k">TIME ON SHIFT</span><span class="v" id="stTime">0s</span></div>
+      <div class="rrow"><span class="k">CASES WORKED</span><span class="v" id="stCases">0/15</span></div>
     </div>
-    <div id="finalScore">0</div>
-    <div class="statgrid">
-      <div class="stat"><div class="sv" id="stAcc">0%</div><div class="sl">ACCURACY</div></div>
-      <div class="stat"><div class="sv" id="stFlags">0</div><div class="sl">RED FLAGS FOUND</div></div>
-      <div class="stat"><div class="sv" id="stStreak">0</div><div class="sl">BEST STREAK</div></div>
-      <div class="stat"><div class="sv" id="stTime">0s</div><div class="sl">TIME SURVIVED</div></div>
-    </div>
-    <div id="recap"><h3>📋 YOUR MISSED-FLAG REPORT CARD</h3><ul id="recapList"></ul></div>
+    <div id="recap"><h3>📎 ATTACHMENT A — RED FLAGS YOU MISSED</h3><ul id="recapList"></ul></div>
     <canvas id="sharecard" width="1200" height="630"></canvas>
     <div class="btnrow">
-      <a class="minibtn" id="btnShareX" target="_blank" rel="noopener">𝕏 Share on X</a>
-      <a class="minibtn" id="btnShareFC" target="_blank" rel="noopener">🟣 Share on Farcaster</a>
+      <a class="minibtn" id="btnShareX" target="_blank" rel="noopener">𝕏 POST TO X</a>
+      <a class="minibtn" id="btnShareFC" target="_blank" rel="noopener">🟣 CAST IT</a>
     </div>
     <div class="btnrow">
-      <a class="minibtn" id="btnCard" download="scam-or-legit-score.png">⬇️ Download score card</a>
-      <button class="minibtn" id="btnAgain">↻ PLAY AGAIN</button>
+      <a class="minibtn" id="btnCard" download="fraud-desk-shift-report.png">⬇️ SHIFT REPORT PNG</a>
+      <button class="minibtn" id="btnAgain">↻ NEXT SHIFT</button>
     </div>
   </section>
 
   <footer>
     A poidh mini-game · built for <a href="https://poidh.xyz/base/bounty/1586" target="_blank" rel="noopener">poidh bounty #1586</a> · open source (MIT)<br>
-    All messages are fictional simulations. Stay safe out there. 🛡️
+    All messages are fictional simulations. The Fraud Desk believes in you. 🛡️
   </footer>
 </div>
 
 <script>
 "use strict";
-/* ================= SCENARIO BANK — 24 hand-written scenarios =================
-   tier 1: classic scams · tier 2: crypto & social engineering · tier 3: AI-era deception
-   flags[].m = exact substring rendered in the card (from / subject / url / body) */
 const SCEN = [
 /* ---------------- TIER 1 — CLASSIC ---------------- */
 { tier:1, chan:"email", icon:"✉️", label:"EMAIL",
@@ -469,7 +595,7 @@ const SCEN = [
 
 <script>
 "use strict";
-/* ================= ENGINE ================= */
+/* ================= ENGINE — FRAUD DESK ================= */
 const $ = id => document.getElementById(id);
 const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
@@ -482,16 +608,66 @@ const state = {
 };
 let best = 0; try{ best = parseInt(localStorage.getItem("sol_best")||"0",10)||0; }catch(e){}
 
-const CHANCLS = { email:"chan-email", sms:"chan-sms", dm:"chan-dm", site:"chan-site", call:"chan-call", social:"chan-social" };
+/* ---------- tiny WebAudio: desk sounds ---------- */
+let AC = null;
+function ac(){ if(!AC){ try{ AC = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AC && AC.state==="suspended") AC.resume(); return AC; }
+function tone(freq, t0, dur, type, vol, slideTo){
+  const c = ac(); if(!c) return;
+  const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0;
+  o.type = type||"sine"; o.frequency.setValueAtTime(freq, t);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t+dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol||0.12, t+0.012);
+  g.gain.exponentialRampToValueAtTime(0.0001, t+dur);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t+dur+0.05);
+}
+function sfx(name){
+  if(name==="ding"){ tone(1174,0,0.12,"sine",0.10); tone(1568,0.07,0.18,"sine",0.10); }
+  else if(name==="stamp"){ tone(160,0,0.14,"sine",0.30,55); tone(72,0,0.16,"triangle",0.25,40); }
+  else if(name==="good"){ tone(784,0,0.09,"triangle",0.10); tone(988,0.07,0.09,"triangle",0.10); tone(1318,0.14,0.16,"triangle",0.10); }
+  else if(name==="bad"){ tone(196,0,0.20,"sawtooth",0.07,130); }
+  else if(name==="tag"){ tone(1568,0,0.06,"square",0.05); }
+}
+
+/* ---------- channel skins ---------- */
+function skinOf(s){
+  const L = (s.label||"").toUpperCase();
+  if(s.chan==="email") return {cls:"sk-mail", bg:"sk-mailbg", app:"MAIL", sub:"INBOX · 1 NEW"};
+  if(s.chan==="sms") return {cls:"sk-sms", bg:"sk-chatbg", app:"MESSAGES", sub:"SMS THREAD"};
+  if(s.chan==="site") return {cls:"sk-browser", bg:"sk-browserbg", app:"BROWSER", sub:"1 TAB OPEN"};
+  if(s.chan==="social" && L.includes("LIVESTREAM")) return {cls:"sk-live", bg:"sk-darkbg", app:"LIVE", sub:"● STREAMING"};
+  if(s.chan==="social") return {cls:"sk-social", bg:"sk-mailbg", app:"SOCIAL FEED", sub:"PUBLIC POST"};
+  if(s.chan==="call" && L.includes("VOICE NOTE")) return {cls:"sk-voice", bg:"sk-chatbg", app:"WHATSAPP", sub:"VOICE NOTE"};
+  if(s.chan==="call" && L.includes("VIDEO CALL")) return {cls:"sk-video", bg:"sk-darkbg", app:"MEET", sub:"VIDEO CALL · REC"};
+  if(s.chan==="call") return {cls:"sk-call", bg:"sk-mailbg", app:"PHONE", sub:"CALL TRANSCRIPT"};
+  if(s.chan==="dm" && L.includes("TELEGRAM")) return {cls:"sk-tg", bg:"sk-chatbg", app:"TELEGRAM", sub:"DIRECT MESSAGE"};
+  if(s.chan==="dm" && L.includes("WHATSAPP")) return {cls:"sk-wa", bg:"sk-chatbg", app:"WHATSAPP", sub:"DIRECT MESSAGE"};
+  if(s.chan==="dm" && L.includes("INSTAGRAM")) return {cls:"sk-ig", bg:"sk-chatbg", app:"INSTAGRAM", sub:"DIRECT MESSAGE"};
+  if(s.chan==="dm" && L.includes("SLACK")) return {cls:"sk-slack", bg:"sk-chatbg", app:"SLACK", sub:"DIRECT MESSAGE"};
+  if(s.chan==="dm" && L.includes("· X")) return {cls:"sk-x", bg:"sk-darkbg", app:"X", sub:"DIRECT MESSAGE"};
+  return {cls:"sk-tg", bg:"sk-chatbg", app:"CHAT", sub:"DIRECT MESSAGE"};
+}
+const AV_COLORS = ["#33539e","#1f8a4c","#833ab4","#c22536","#e8590c","#0f6a3e","#5b2333","#3c4454"];
+function avatarFor(from){
+  const name = (from||"?").replace(/<[^>]*>/g,"").trim();
+  const initials = name.replace(/^@/,"").split(/[\s—·-]+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase() || "?";
+  let h = 0; for(const ch of name) h = (h*31 + ch.charCodeAt(0)) >>> 0;
+  return { initials, color: AV_COLORS[h % AV_COLORS.length] };
+}
 
 function show(id){ ["start","game","end"].forEach(s=>$(s).classList.toggle("on", s===id)); $("hud").classList.toggle("on", id==="game"); }
 function floatPts(txt, x, y){ const f=$("floatpts"); f.textContent=txt; f.style.left=(x-20)+"px"; f.style.top=(y-46)+"px"; f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
+const TIERS = {1:"TIER 1 · CLASSIC", 2:"TIER 2 · SOCIAL ENG.", 3:"TIER 3 · AI ERA"};
 function updateHUD(){
   $("score").textContent = state.score;
-  $("lives").textContent = "❤️".repeat(state.lives) + "🖤".repeat(Math.max(0,3-state.lives));
+  $("trust").textContent = "❤️".repeat(state.lives) + "🖤".repeat(Math.max(0,3-state.lives));
   $("bestline").textContent = "BEST " + Math.max(best, state.score);
   $("streak").textContent = state.streak>=2 ? "🔥 STREAK ×" + state.streak : "";
-  $("roundtxt").textContent = "ROUND " + Math.min(state.round,15) + "/15 · TIER " + (state.cur?state.cur.tier:"–");
+  $("caseNo").textContent = String(Math.min(state.round,15)).padStart(2,"0") + "/15";
+  $("tierTag").textContent = state.cur ? TIERS[state.cur.tier] : "—";
+  const bar = $("shiftbar");
+  if(bar.children.length !== 15){ bar.innerHTML = ""; for(let i=0;i<15;i++){ const d=document.createElement("div"); d.className="seg"; bar.appendChild(d); } }
+  [...bar.children].forEach((seg,i)=>{ seg.className = "seg" + (i < state.round-1 || state.phase==="done" ? " done" : i === state.round-1 ? " now" : ""); });
+  $("shiftPct").textContent = Math.round(Math.max(0,state.round-1)/15*100) + "%";
 }
 
 function startGame(){
@@ -507,12 +683,14 @@ function nextRound(){
   state.round++;
   state.cur = state.queue[state.round-1];
   state.phase = "verdict"; state.found = new Set();
-  renderCard(false);
+  renderCase(false);
   $("huntbar").classList.remove("on"); $("feedback").classList.remove("on");
   $("btnScam").disabled = $("btnLegit").disabled = false;
   state.timeLimit = state.cur.tier===3 ? 15 : 20;
   state.timeLeft = state.timeLimit;
   updateHUD(); drawTimer();
+  $("phone").classList.remove("arrive"); void $("phone").offsetWidth; $("phone").classList.add("arrive");
+  sfx("ding");
   cancelAnimationFrame(state.raf); state.lastTs = 0;
   state.raf = requestAnimationFrame(tick);
   window.scrollTo({top:0});
@@ -529,13 +707,13 @@ function tick(ts){
 }
 function drawTimer(){
   const pct = Math.max(0, state.timeLeft/state.timeLimit*100);
-  $("timerbar").style.width = pct+"%";
-  $("timerbar").className = pct<30 ? "low" : "";
-  $("timerbar").id = "timerbar";
-  $("timertxt").textContent = Math.ceil(state.timeLeft)+"s";
+  $("timebar").style.width = pct+"%";
+  $("timebar").className = pct<30 ? "low" : ""; $("timebar").id = "timebar";
+  $("timeTxt").textContent = Math.ceil(state.timeLeft)+"s";
+  $("timeTxt").className = pct<30 ? "low" : ""; $("timeTxt").id = "timeTxt";
 }
 
-/* ---------- card rendering (plain + hunt-tokenised) ---------- */
+/* ---------- case rendering (plain + evidence-tokenised) ---------- */
 function segmentsOf(s){
   const segs = [];
   if(s.from) segs.push({key:"from", text:s.from});
@@ -549,31 +727,63 @@ function tokenize(text){
   for(const p of parts){ if(p==="") continue; toks.push({t:p, start:pos, end:pos+p.length, word:/\S/.test(p)}); pos+=p.length; }
   return toks;
 }
-function renderCard(hunt){
-  const s = state.cur;
-  $("chanbar").className = "chanbar " + CHANCLS[s.chan];
-  $("chanbar").textContent = s.icon + " " + s.label + (s.tier===3 ? " · AI ERA" : s.tier===2 ? " · SOCIAL ENGINEERING" : "");
+function decoHTML(s){
+  const L = (s.label||"").toUpperCase();
+  if(s.chan==="call" && L.includes("VOICE NOTE")){
+    let bars = ""; const hs = [9,15,22,12,18,25,10,16,21,13,19,8,15,23,11,17,20,12,14,9];
+    hs.forEach(h=>{ bars += '<i style="height:' + h + 'px"></i>'; });
+    return '<div class="deco"><div class="voicebar"><span class="play">▶</span><span class="wave">' + bars + '</span><span class="dur">0:47</span></div></div>';
+  }
+  if(s.chan==="call" && L.includes("VIDEO CALL")){
+    return '<div class="deco"><div class="videogrid">' +
+      '<div class="videotile big"><span class="face">🧑‍💼</span><span>“CFO” · CAMERA ON</span></div>' +
+      '<div class="videotile small"><span class="face">🧑</span><span>FINANCE LEAD</span></div>' +
+      '<div class="videotile small"><span class="face">🧕</span><span>OPS</span></div></div>' +
+      '<div class="callbtns"><span>🎙️</span><span>📹</span><span style="color:#ff5b5b">📞</span></div></div>';
+  }
+  if(s.chan==="call") return '<div class="deco"><div class="transcriptTag">▸ AUTO-TRANSCRIPT · RECORDED FOR TRAINING</div></div>';
+  return "";
+}
+function renderCase(hunt){
+  const s = state.cur, skin = skinOf(s);
+  const scr = $("phScreen");
+  scr.className = skin.cls; scr.id = "phScreen";
+  $("appIcon").textContent = s.icon; $("appName").textContent = skin.app; $("appSub").textContent = skin.sub;
+  $("phBody").className = skin.bg; $("phBody").id = "phBody";
+  // sender header
+  const av = avatarFor(s.from);
+  $("avatar").textContent = av.initials; $("avatar").style.background = av.color;
+  $("fromRow").style.display = s.from ? "" : "none";
+  $("fromMeta").textContent = s.label + (s.tier===3 ? " · AI ERA" : s.tier===2 ? " · SOCIAL ENGINEERING" : " · CLASSIC");
+  const badge = $("fromBadge");
+  if(/✓|VERIFIED/i.test(s.from) && !/not really/i.test(s.from)){ badge.textContent = "✓ BADGE SHOWN"; badge.className = "badge ok"; }
+  else { badge.textContent = "UNVERIFIED"; badge.className = "badge no"; }
+  // stamp reset (only on a fresh case — the hunt re-render keeps the filed verdict)
+  if(!hunt){ const st = $("stamp"); st.className = ""; st.id = "stamp"; }
+  // body skin class
+  let bodyCls = "mailbody";
+  if(s.chan==="sms" || s.chan==="dm") bodyCls = "bub";
+  else if(s.chan==="site") bodyCls = "pagecard";
+  else if(s.chan==="social") bodyCls = "postcard";
+  else if(s.chan==="call") bodyCls = "bub";
+  $("deco").innerHTML = decoHTML(s);
+  $("segSubj").style.display = s.subject ? "" : "none";
+  $("urlRow").style.display = s.url ? "" : "none";
   const segs = segmentsOf(s); state.segData = [];
-  // from
-  $("fromline").style.display = s.from ? "" : "none";
-  $("subjline").style.display = s.subject ? "" : "none";
-  $("urlbar").style.display = s.url ? "" : "none";
-  const targets = { from:$("fromline"), subj:$("subjline"), url:$("urlbar"), body:$("msgtext") };
+  const targets = { from:$("segFrom"), subj:$("segSubj"), url:$("segUrl"), body:$("segBody") };
   for(const seg of segs){
     const el = targets[seg.key]; const data = { key:seg.key, text:seg.text, toks:tokenize(seg.text), flagToks:{} };
     state.segData.push(data);
-    if(!hunt){
-      if(seg.key==="from") el.innerHTML = "From: <b>" + esc(seg.text) + "</b>";
-      else el.innerHTML = esc(seg.text);
-    } else {
-      // map flags to token ranges in this segment
+    if(seg.key==="body") el.className = bodyCls;
+    if(!hunt){ el.textContent = seg.text; }
+    else {
       s.flags.forEach((f,fi)=>{
         const idx = seg.text.indexOf(f.m); if(idx<0) return;
         const end = idx + f.m.length;
         const tis = data.toks.map((t,ti)=>({t,ti})).filter(x=>x.t.word && x.t.start<end && x.t.end>idx).map(x=>x.ti);
         if(tis.length) data.flagToks[fi] = tis;
       });
-      let html = seg.key==="from" ? "From: " : "";
+      let html = "";
       data.toks.forEach((t,ti)=>{
         if(!t.word){ html += esc(t.t); return; }
         let cls = "w";
@@ -583,9 +793,15 @@ function renderCard(hunt){
       el.innerHTML = html;
     }
   }
-  const bubbleCls = s.chan==="sms" ? "msgtext bubble" : s.chan==="dm" ? "msgtext bubble dm" : s.chan==="call" ? "msgtext bubble call" : "msgtext";
-  $("msgtext").className = bubbleCls;
-  $("card").classList.remove("pop"); void $("card").offsetWidth; $("card").classList.add("pop");
+}
+
+/* ---------- the verdict stamp ---------- */
+function slamStamp(saidScam){
+  const st = $("stamp"), inn = $("stampIn");
+  inn.innerHTML = (saidScam ? "🚨 SCAM" : "✅ LEGIT") + "<small>VERDICT FILED</small>";
+  st.className = "on slam " + (saidScam ? "scam" : "legit"); st.id = "stamp";
+  sfx("stamp");
+  setTimeout(()=>{ if(state.phase==="hunt") st.classList.add("mini"); }, 700);
 }
 
 /* ---------- answering ---------- */
@@ -597,25 +813,28 @@ function answer(saidScam){
   const s = state.cur; state.played++;
   const timedOut = saidScam===null;
   const right = !timedOut && (saidScam === s.scam);
+  if(!timedOut) slamStamp(saidScam);
   let gained = 0;
   if(right){
     state.correct++; state.streak++; state.bestStreak = Math.max(state.bestStreak, state.streak);
     const timeBonus = Math.round(50 * state.timeLeft/state.timeLimit);
     const streakBonus = Math.min(Math.max(0,state.streak-1)*10, 50);
     gained = 100 + timeBonus + streakBonus; state.score += gained;
-    if(s.scam){ // → red-flag hunt first
+    sfx("good");
+    if(s.scam){
       state.phase = "hunt"; state.flagsSeen += s.flags.length;
       $("huntcount").textContent = "0/" + s.flags.length;
       $("huntbar").classList.add("on");
-      renderCard(true);
+      renderCase(true);
       updateHUD();
-      const r = $("card").getBoundingClientRect();
+      const r = $("phone").getBoundingClientRect();
       floatPts("+"+gained, r.left + r.width/2, r.top + 90);
       return;
     }
   } else {
     state.streak = 0; state.lives--;
-    $("card").classList.add("shake");
+    sfx("bad");
+    $("phone").classList.add("shake"); setTimeout(()=>$("phone").classList.remove("shake"), 450);
     if(s.scam) s.flags.forEach(f => state.missed.push({m:f.m, w:f.w, chan:s.label}));
   }
   updateHUD();
@@ -626,11 +845,11 @@ function showFeedback(right, timedOut, gained){
   const s = state.cur;
   const fb = $("feedback"); fb.className = "on " + (right ? "good" : "bad");
   let title;
-  if(timedOut) title = "⏰ TIME'S UP!";
-  else if(right && s.scam) title = "🚨 SCAM — CAUGHT IT!";
-  else if(right) title = "✅ LEGIT — GOOD CALL!";
-  else if(s.scam) title = "💸 YOU GOT SCAMMED!";
-  else title = "🚩 FALSE ALARM!";
+  if(timedOut) title = "⏰ CLOCK RAN OUT — CASE WENT COLD";
+  else if(right && s.scam) title = "🚨 SCAM — CORRECTLY STAMPED";
+  else if(right) title = "✅ LEGIT — CORRECTLY CLEARED";
+  else if(s.scam) title = "💸 IT WAS A SCAM — AND IT SLIPPED THROUGH";
+  else title = "🚩 FALSE ALARM — THAT ONE WAS CLEAN";
   $("fbTitle").innerHTML = esc(title) + (gained ? ' <span class="pts">+' + gained + " pts</span>" : "");
   let html = esc(s.explain);
   if(s.scam){
@@ -639,13 +858,13 @@ function showFeedback(right, timedOut, gained){
       return "<li>" + (found ? "✅" : "❌") + " <b>" + esc(f.m) + "</b> — " + esc(f.w) + "</li>";
     }).join("") + "</ul>";
   }
-  html += '<div class="tip">🛡️ ' + esc(s.tip) + "</div>";
+  html += '<div class="tip">🛡️ DESK RULE: ' + esc(s.tip) + "</div>";
   $("fbBody").innerHTML = html;
-  $("btnNext").textContent = (state.lives<=0 || state.round>=15) ? "SEE YOUR RANK 🏆" : "NEXT →";
+  $("btnNext").textContent = (state.lives<=0 || state.round>=15) ? "FILE SHIFT REPORT 📋" : "NEXT CASE →";
   window.scrollTo({top:document.body.scrollHeight, behavior:"smooth"});
 }
 
-/* ---------- flag hunt interactions ---------- */
+/* ---------- evidence tapping ---------- */
 document.addEventListener("click", e=>{
   const w = e.target.closest ? e.target.closest(".w") : null;
   if(!w || state.phase!=="hunt") return;
@@ -654,7 +873,7 @@ document.addEventListener("click", e=>{
   let hit = -1;
   for(const fi in seg.flagToks){ if(seg.flagToks[fi].includes(ti) && !state.found.has(+fi)){ hit = +fi; break; } }
   if(hit>=0){
-    state.found.add(hit); state.flagsFound++; state.score += 15;
+    state.found.add(hit); state.flagsFound++; state.score += 15; sfx("tag");
     seg.flagToks[hit].forEach(t2=>{
       const el = document.querySelector('.w[data-seg="' + seg.key + '"][data-ti="' + t2 + '"]');
       if(el) el.classList.add("flagspot","found");
@@ -672,7 +891,6 @@ function finishHunt(){
   if(state.phase!=="hunt") return;
   state.phase = "feedback";
   const s = state.cur;
-  // reveal missed flags + record them
   state.segData.forEach(seg=>{
     for(const fi in seg.flagToks){
       if(!state.found.has(+fi)){
@@ -689,66 +907,80 @@ function finishHunt(){
 }
 $("btnHuntDone").addEventListener("click", finishHunt);
 
-/* ---------- end game ---------- */
+/* ---------- end of shift ---------- */
 function endGame(){
   state.phase = "done";
   cancelAnimationFrame(state.raf);
   if(state.score > best){ best = state.score; try{ localStorage.setItem("sol_best", String(best)); }catch(e){} }
   const mins = Math.floor((Date.now()-state.startTs)/1000);
   const acc = state.played ? Math.round(state.correct/state.played*100) : 0;
-  let rank, emoji;
-  if(state.score < 700){ rank="Fresh Prey"; emoji="🐣"; }
-  else if(state.score < 1300){ rank="Cautious Clicker"; emoji="🐢"; }
-  else if(state.score < 1900){ rank="Scam Spotter"; emoji="🔎"; }
-  else if(state.score < 2400){ rank="Fraud Fighter"; emoji="🛡️"; }
-  else { rank="Scam Slayer"; emoji="⚔️"; }
-  $("rankEmoji").textContent = emoji;
-  $("rankName").textContent = rank;
+  let rank;
+  if(state.score < 700) rank = "Fresh Prey";
+  else if(state.score < 1300) rank = "Cautious Clicker";
+  else if(state.score < 1900) rank = "Scam Spotter";
+  else if(state.score < 2400) rank = "Fraud Fighter";
+  else rank = "Scam Slayer";
+  const rs = $("rankStamp");
+  rs.innerHTML = esc(rank) + "<small>OFFICIAL RANK</small>";
+  rs.className = state.score >= 1900 ? "green" : ""; rs.id = "rankStamp";
   $("finalScore").textContent = state.score + " pts";
   $("stAcc").textContent = acc + "%";
   $("stFlags").textContent = state.flagsFound + "/" + state.flagsSeen;
   $("stStreak").textContent = "×" + state.bestStreak;
   $("stTime").textContent = mins + "s";
+  $("stCases").textContent = state.played + "/15";
+  updateHUD();
   const recap = $("recap");
   if(state.missed.length){
     recap.classList.add("on");
     $("recapList").innerHTML = state.missed.slice(0,8).map(m =>
       "<li><b>" + esc(m.m) + "</b> (" + esc(m.chan) + ") — " + esc(m.w) + "</li>").join("");
   } else recap.classList.remove("on");
-  drawShareCard(rank, emoji, acc, mins);
-  const shareTxt = "I scored " + state.score + " pts and earned the rank " + rank + " " + emoji +
-    " on SCAM OR LEGIT? — the AI scam detection game. Accuracy " + acc + "%, red flags found " +
-    state.flagsFound + "/" + state.flagsSeen + ". Can you beat me?";
+  drawShareCard(rank, acc, mins);
+  const shareTxt = "I scored " + state.score + " pts and earned the rank " + rank +
+    " on FRAUD DESK — the AI scam detection game. Accuracy " + acc + "%, red flags tagged " +
+    state.flagsFound + "/" + state.flagsSeen + ". Can you work the desk better?";
   const url = "https://hdr2804.github.io/scam-detection-game/";
   $("btnShareX").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareTxt) + "&url=" + encodeURIComponent(url);
   $("btnShareFC").href = "https://warpcast.com/~/compose?text=" + encodeURIComponent(shareTxt) + "&embeds[]=" + encodeURIComponent(url);
   show("end");
   window.scrollTo({top:0});
 }
-function drawShareCard(rank, emoji, acc, mins){
+function drawShareCard(rank, acc, mins){
   const cv = $("sharecard"), ctx = cv.getContext("2d");
-  const g = ctx.createLinearGradient(0,0,1200,630);
-  g.addColorStop(0,"#1d2650"); g.addColorStop(1,"#0b0e1a");
-  ctx.fillStyle = g; ctx.fillRect(0,0,1200,630);
-  ctx.strokeStyle = "#ffd23e"; ctx.lineWidth = 10; ctx.strokeRect(18,18,1164,594);
-  ctx.textAlign = "center";
-  ctx.fillStyle = "#ff4d5e"; ctx.font = "900 64px system-ui, sans-serif";
-  ctx.fillText("SCAM OR LEGIT?", 600, 118);
-  ctx.font = "110px system-ui, sans-serif"; ctx.fillText(emoji, 600, 258);
-  ctx.fillStyle = "#eef1ff"; ctx.font = "900 72px system-ui, sans-serif";
-  ctx.fillText(rank.toUpperCase(), 600, 356);
-  ctx.fillStyle = "#ffd23e"; ctx.font = "900 96px system-ui, sans-serif";
-  ctx.fillText(state.score + " PTS", 600, 472);
-  ctx.fillStyle = "#9aa3c7"; ctx.font = "700 34px system-ui, sans-serif";
-  ctx.fillText("Accuracy " + acc + "%  ·  Red flags " + state.flagsFound + "/" + state.flagsSeen + "  ·  Best streak ×" + state.bestStreak, 600, 538);
-  ctx.fillStyle = "#4da3ff"; ctx.font = "700 30px system-ui, sans-serif";
-  ctx.fillText("hdr2804.github.io/scam-detection-game · POIDH Bounty #1586", 600, 586);
+  ctx.fillStyle = "#f6f1e3"; ctx.fillRect(0,0,1200,630);
+  ctx.strokeStyle = "#211d16"; ctx.lineWidth = 8; ctx.strokeRect(16,16,1168,598);
+  ctx.fillStyle = "#211d16"; ctx.font = "700 30px 'Courier New', monospace"; ctx.textAlign = "left";
+  ctx.fillText("FORM FD-1586 · FRAUD DESK · SHIFT REPORT", 56, 76);
+  ctx.strokeStyle = "rgba(33,29,22,.5)"; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(56,100); ctx.lineTo(1144,100); ctx.stroke();
+  ctx.fillStyle = "#211d16"; ctx.font = "700 92px 'Courier New', monospace";
+  ctx.fillText("FRAUD DESK.", 56, 208);
+  ctx.font = "700 40px 'Courier New', monospace"; ctx.fillStyle = "#5c5546";
+  ctx.fillText("FINAL SCORE", 56, 300);
+  ctx.fillStyle = "#211d16"; ctx.font = "700 110px 'Courier New', monospace";
+  ctx.fillText(state.score + " PTS", 56, 412);
+  ctx.font = "700 34px 'Courier New', monospace"; ctx.fillStyle = "#37322a";
+  ctx.fillText("Accuracy " + acc + "%  ·  Red flags " + state.flagsFound + "/" + state.flagsSeen + "  ·  Best streak ×" + state.bestStreak, 56, 486);
+  ctx.fillStyle = "#a11616"; ctx.font = "700 28px 'Courier New', monospace";
+  ctx.fillText("hdr2804.github.io/scam-detection-game · POIDH Bounty #1586", 56, 566);
+  // rank stamp
+  ctx.save(); ctx.translate(950,250); ctx.rotate(-0.21);
+  ctx.strokeStyle = state.score>=1900 ? "#178a52" : "#d92b2b"; ctx.lineWidth = 7;
+  const w = Math.max(300, rank.length*34);
+  ctx.strokeRect(-w/2,-64,w,128);
+  ctx.fillStyle = ctx.strokeStyle; ctx.textAlign = "center";
+  ctx.font = "700 52px 'Courier New', monospace";
+  ctx.fillText(rank.toUpperCase(), 0, 4);
+  ctx.font = "700 20px 'Courier New', monospace";
+  ctx.fillText("· OFFICIAL RANK ·", 0, 40);
+  ctx.restore();
   cv.style.display = "block";
   $("btnCard").href = cv.toDataURL("image/png");
 }
 
 /* ---------- wiring ---------- */
-$("btnStart").addEventListener("click", startGame);
+$("btnStart").addEventListener("click", ()=>{ ac(); startGame(); });
 $("btnAgain").addEventListener("click", startGame);
 $("btnScam").addEventListener("click", ()=>answer(true));
 $("btnLegit").addEventListener("click", ()=>answer(false));
@@ -759,12 +991,12 @@ $("btnNext").addEventListener("click", ()=>{
 /* ---------- demo mode for screenshots: ?demo=1 ---------- */
 if(new URLSearchParams(location.search).has("demo")){
   startGame();
-  state.queue[0] = SCEN.find(s=>s.chan==="call" && s.tier===3);
+  state.queue[0] = SCEN.find(s=>s.chan==="call" && s.tier===3 && /VOICE NOTE/.test(s.label));
   state.round = 0; state.score = 350; state.streak = 4; state.bestStreak = 4; state.lives = 3;
   nextRound();
   state.round = 11; state.timeLeft = 9; cancelAnimationFrame(state.raf);
   drawTimer(); updateHUD();
-  $("roundtxt").textContent = "ROUND 11/15 · TIER 3";
+  $("caseNo").textContent = "11/15";
 }
 </script>
 </body>
