@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>SCAM OR LEGIT? — The AI Scam Detection Game · POIDH Bounty #1586</title>
+<meta name="description" content="A 15-round timed browser game that trains you to spot phishing, fake airdrops, deepfake voice notes, AI impersonators and the legit messages hiding among them. 24 hand-written scenarios, red-flag hunts, and a Scam Spotter rank at the end.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="SCAM OR LEGIT? — The AI Scam Detection Game">
+<meta property="og:description" content="15 timed rounds. 24 realistic scams & legit traps. Can you spot the red flags before they spot you? Built for POIDH Bounty #1586.">
+<meta property="og:url" content="https://hdr2804.github.io/scam-detection-game/">
+<meta property="og:image" content="https://hdr2804.github.io/scam-detection-game/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SCAM OR LEGIT? — The AI Scam Detection Game">
+<meta name="twitter:description" content="Phishing, deepfakes, AI impostors — and legit messages that look shady. 15 rounds, 3 lives, one rank. POIDH Bounty #1586.">
+<meta name="twitter:image" content="https://hdr2804.github.io/scam-detection-game/og.png">
+<style>
+  :root{
+    --bg:#0b0e1a; --panel:#151a2e; --panel2:#1c2340; --ink:#eef1ff; --muted:#9aa3c7;
+    --red:#ff4d5e; --red-dk:#c22536; --green:#2fe08c; --green-dk:#0f9d63;
+    --gold:#ffd23e; --blue:#4da3ff; --line:#2a3260;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:radial-gradient(1200px 700px at 50% -10%,#1d2650 0%,var(--bg) 55%);
+    color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    display:flex; justify-content:center; min-height:100dvh;
+    padding-top:env(safe-area-inset-top); padding-bottom:env(safe-area-inset-bottom);
+  }
+  #app{width:100%; max-width:520px; display:flex; flex-direction:column; min-height:100dvh; position:relative}
+  /* ---------- HUD ---------- */
+  #hud{display:none; padding:12px 16px 8px; }
+  #hud.on{display:block}
+  .hudrow{display:flex; align-items:flex-end; justify-content:space-between; gap:10px}
+  .hudlabel{font-size:10px; letter-spacing:.18em; color:var(--muted); font-weight:700}
+  #score{font-size:34px; font-weight:900; line-height:1; font-variant-numeric:tabular-nums}
+  #streak{font-size:13px; font-weight:800; color:var(--gold); min-height:18px; text-align:center}
+  #lives{font-size:19px; letter-spacing:2px; text-align:right}
+  #bestline{font-size:10px; color:var(--muted); text-align:right; font-weight:700; letter-spacing:.08em}
+  #roundline{display:flex; justify-content:space-between; font-size:11px; color:var(--muted); font-weight:700; letter-spacing:.1em; margin-top:8px}
+  #timerwrap{height:8px; background:#232a4d; border-radius:99px; overflow:hidden; margin-top:5px}
+  #timerbar{height:100%; width:100%; background:linear-gradient(90deg,var(--green),var(--gold)); border-radius:99px}
+  #timerbar.low{background:linear-gradient(90deg,var(--red),#ff8a5e)}
+  /* ---------- Screens ---------- */
+  .screen{display:none; flex:1; flex-direction:column; padding:8px 16px 16px}
+  .screen.on{display:flex}
+  /* ---------- Start ---------- */
+  #start{align-items:center; text-align:center; justify-content:center; gap:14px; padding-top:28px}
+  .logo{font-size:52px}
+  h1.title{font-size:37px; font-weight:900; line-height:1.08; letter-spacing:-.01em}
+  h1.title .q-red{color:var(--red)} h1.title .q-green{color:var(--green)}
+  .tagline{color:var(--muted); font-size:15px; line-height:1.5; max-width:400px}
+  .howto{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px 16px; text-align:left; font-size:13.5px; line-height:1.65; max-width:420px; width:100%}
+  .howto b{color:var(--gold)}
+  .bigbtn{
+    appearance:none; border:none; cursor:pointer; width:100%; max-width:420px;
+    padding:17px 20px; border-radius:16px; font-size:18px; font-weight:900; letter-spacing:.02em;
+    color:#131022; background:linear-gradient(180deg,#ffe066,var(--gold));
+    box-shadow:0 6px 0 #b8912a, 0 12px 24px rgba(0,0,0,.35); transition:transform .06s, box-shadow .06s;
+  }
+  .bigbtn:active{transform:translateY(4px); box-shadow:0 2px 0 #b8912a, 0 6px 12px rgba(0,0,0,.35)}
+  .minibtn{
+    appearance:none; cursor:pointer; padding:12px 16px; border-radius:12px; font-size:14px; font-weight:800;
+    background:var(--panel2); color:var(--ink); border:1px solid var(--line); text-decoration:none; display:inline-block; text-align:center;
+  }
+  .minibtn:active{transform:translateY(2px)}
+  /* ---------- Message card ---------- */
+  #card{
+    background:#f4f6ff; color:#141830; border-radius:18px; overflow:hidden;
+    box-shadow:0 18px 40px rgba(0,0,0,.45); margin-top:6px;
+  }
+  #card.shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(8px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+  #card.pop{animation:pop .35s}
+  @keyframes pop{0%{transform:scale(.97)}60%{transform:scale(1.015)}100%{transform:scale(1)}}
+  .chanbar{display:flex; align-items:center; gap:8px; padding:10px 14px; font-size:12px; font-weight:800; letter-spacing:.06em; color:#fff}
+  .chan-email{background:#3b5bdb}.chan-sms{background:#0f9d63}.chan-dm{background:#7b3fe4}
+  .chan-site{background:#36405e}.chan-call{background:#c22536}.chan-social{background:#e8590c}
+  .cardbody{padding:14px 16px 16px}
+  .fromline{font-size:13px; color:#4a5170; margin-bottom:2px; word-break:break-word}
+  .fromline b{color:#141830}
+  .subjline{font-size:16.5px; font-weight:800; margin:4px 0 8px; line-height:1.3}
+  .urlbar{background:#e3e8fa; border-radius:8px; padding:7px 10px; font-size:12.5px; color:#33406e; margin-bottom:10px; word-break:break-all; font-family:ui-monospace,Menlo,Consolas,monospace}
+  .msgtext{font-size:15.5px; line-height:1.55; white-space:pre-wrap; word-break:break-word}
+  .bubble{background:#e8f7ee; border:1px solid #bfe8d2; border-radius:14px; padding:11px 13px}
+  .bubble.dm{background:#f0eafd; border-color:#d8c8f7}
+  .bubble.call{background:#fdeef0; border-color:#f6ccd2; font-style:italic}
+  /* ---------- Verdict buttons ---------- */
+  #verdicts{display:flex; gap:12px; margin-top:14px}
+  .vbtn{
+    flex:1; appearance:none; border:none; cursor:pointer; padding:19px 8px; border-radius:16px;
+    font-size:19px; font-weight:900; color:#fff; letter-spacing:.02em; transition:transform .06s, box-shadow .06s;
+  }
+  .vbtn small{display:block; font-size:11px; font-weight:700; opacity:.85; margin-top:3px; letter-spacing:.04em}
+  #btnScam{background:linear-gradient(180deg,#ff6373,var(--red-dk)); box-shadow:0 6px 0 #7e1420, 0 12px 22px rgba(0,0,0,.35)}
+  #btnLegit{background:linear-gradient(180deg,#3ddc97,var(--green-dk)); box-shadow:0 6px 0 #076b41, 0 12px 22px rgba(0,0,0,.35)}
+  .vbtn:active{transform:translateY(4px)}
+  .vbtn:disabled{opacity:.45; pointer-events:none}
+  /* ---------- Flag hunt ---------- */
+  #huntbar{display:none; margin-top:14px; background:var(--panel); border:1px dashed var(--gold); border-radius:14px; padding:12px 14px}
+  #huntbar.on{display:block}
+  #huntbar .hb-title{font-size:13px; font-weight:900; color:var(--gold); letter-spacing:.05em}
+  #huntbar .hb-sub{font-size:12.5px; color:var(--muted); margin-top:3px; line-height:1.45}
+  #huntcount{color:var(--ink); font-weight:900}
+  .flagspot{border-bottom:3px dotted #e8a100; border-radius:4px; padding:0 1px; cursor:pointer; background:rgba(255,210,62,.18)}
+  .flagspot.found{background:var(--gold); color:#141830; border-bottom-color:#141830; font-weight:800}
+  .flagspot.missed{background:#ffd9dd; border-bottom-color:var(--red)}
+  /* ---------- Feedback ---------- */
+  #feedback{display:none; margin-top:14px; border-radius:16px; padding:15px 16px; line-height:1.55}
+  #feedback.on{display:block}
+  #feedback.good{background:#0d2e21; border:1px solid var(--green-dk)}
+  #feedback.bad{background:#33121a; border:1px solid var(--red-dk)}
+  #fbTitle{font-size:18px; font-weight:900; margin-bottom:5px}
+  #fbTitle .pts{color:var(--gold); font-size:15px}
+  #fbBody{font-size:14px; color:#dfe4ff}
+  #fbBody .flaglist{margin:8px 0 4px; padding-left:18px}
+  #fbBody .flaglist li{margin-bottom:4px}
+  #fbBody .tip{margin-top:9px; background:rgba(255,255,255,.06); border-left:3px solid var(--gold); padding:8px 10px; border-radius:0 8px 8px 0; font-size:13px}
+  #btnNext{margin-top:14px}
+  /* ---------- End ---------- */
+  #end{align-items:center; text-align:center; gap:12px; padding-top:22px}
+  #rankEmoji{font-size:56px}
+  #rankName{font-size:30px; font-weight:900; line-height:1.15}
+  #finalScore{font-size:52px; font-weight:900; color:var(--gold); line-height:1; font-variant-numeric:tabular-nums}
+  .statgrid{display:grid; grid-template-columns:1fr 1fr; gap:9px; width:100%; max-width:420px}
+  .stat{background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:10px 8px}
+  .stat .sv{font-size:20px; font-weight:900}
+  .stat .sl{font-size:10px; letter-spacing:.14em; color:var(--muted); font-weight:700; margin-top:2px}
+  #recap{width:100%; max-width:420px; text-align:left; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:13px 15px; display:none}
+  #recap.on{display:block}
+  #recap h3{font-size:13px; letter-spacing:.08em; color:var(--gold); margin-bottom:8px}
+  #recap ul{padding-left:17px; font-size:13px; line-height:1.55; color:#dfe4ff}
+  #recap li{margin-bottom:6px}
+  #sharecard{width:100%; max-width:420px; border-radius:14px; border:1px solid var(--line); display:none}
+  .btnrow{display:flex; gap:10px; width:100%; max-width:420px}
+  .btnrow .minibtn{flex:1}
+  /* ---------- Footer ---------- */
+  footer{padding:12px 16px 18px; text-align:center; font-size:12px; color:var(--muted); line-height:1.6}
+  footer a{color:var(--blue); font-weight:700; text-decoration:none}
+  #floatpts{position:absolute; font-weight:900; color:var(--gold); font-size:20px; pointer-events:none; opacity:0; text-shadow:0 2px 8px rgba(0,0,0,.6); z-index:5}
+  #floatpts.go{animation:floatup 1s ease-out}
+  @keyframes floatup{0%{opacity:0; transform:translateY(6px)}15%{opacity:1}100%{opacity:0; transform:translateY(-42px)}}
+  @media (max-width:380px){ h1.title{font-size:32px} .vbtn{font-size:17px} }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="floatpts"></div>
+
+  <!-- HUD -->
+  <div id="hud">
+    <div class="hudrow">
+      <div><div class="hudlabel">SCORE</div><div id="score">0</div></div>
+      <div id="streak"></div>
+      <div><div id="lives">❤️❤️❤️</div><div id="bestline">BEST 0</div></div>
+    </div>
+    <div id="roundline"><span id="roundtxt">ROUND 1/15</span><span id="timertxt">20s</span></div>
+    <div id="timerwrap"><div id="timerbar"></div></div>
+  </div>
+
+  <!-- START -->
+  <section id="start" class="screen on">
+    <div class="logo">🕵️</div>
+    <h1 class="title"><span class="q-red">SCAM</span> OR <span class="q-green">LEGIT?</span></h1>
+    <p class="tagline">Realistic phishing emails, fake airdrops, deepfake voice notes and AI impostors — mixed with legit messages that only <i>look</i> shady. Send this to your parents.</p>
+    <div class="howto">
+      🎯 <b>15 rounds</b>, drawn from a bank of <b>24 scenarios</b> in 3 tiers: classic scams → crypto traps → AI-era deception.<br>
+      ⏱️ Beat the clock for time bonuses. Build <b>streaks</b> for bonus points.<br>
+      🚩 Caught a scam? <b>Hunt its red flags</b> in the message for +15 each.<br>
+      ❤️ Wrong call = lose a heart. 3 hearts, that's it.<br>
+      🏆 Finish with a <b>Scam Spotter rank</b> + a report card of every flag you missed.
+    </div>
+    <button class="bigbtn" id="btnStart">▶ START PLAYING</button>
+    <p class="tagline" style="font-size:12px">No sign-up. No tracking. Everything on this page is a simulation — no real links, no real brands' login pages.</p>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="screen">
+    <div id="card">
+      <div class="chanbar" id="chanbar">✉️ EMAIL</div>
+      <div class="cardbody">
+        <div class="fromline" id="fromline"></div>
+        <div class="subjline" id="subjline"></div>
+        <div class="urlbar" id="urlbar" style="display:none"></div>
+        <div class="msgtext" id="msgtext"></div>
+      </div>
+    </div>
+
+    <div id="verdicts">
+      <button class="vbtn" id="btnScam">🚨 SCAM<small>it's a trap</small></button>
+      <button class="vbtn" id="btnLegit">✅ LEGIT<small>safe to trust</small></button>
+    </div>
+
+    <div id="huntbar">
+      <div class="hb-title">🚩 RED-FLAG HUNT — tap the warning signs in the message!</div>
+      <div class="hb-sub">Each flag you find: <b>+15 pts</b>. Found <span id="huntcount">0/0</span> — tap DONE when you're finished.</div>
+      <button class="minibtn" id="btnHuntDone" style="margin-top:10px; width:100%">DONE HUNTING →</button>
+    </div>
+
+    <div id="feedback">
+      <div id="fbTitle"></div>
+      <div id="fbBody"></div>
+      <button class="bigbtn" id="btnNext">NEXT →</button>
+    </div>
+  </section>
+
+  <!-- END -->
+  <section id="end" class="screen">
+    <div id="rankEmoji">🏆</div>
+    <div>
+      <div class="hudlabel">YOUR SCAM SPOTTER RANK</div>
+      <div id="rankName">Scam Spotter</div>
+    </div>
+    <div id="finalScore">0</div>
+    <div class="statgrid">
+      <div class="stat"><div class="sv" id="stAcc">0%</div><div class="sl">ACCURACY</div></div>
+      <div class="stat"><div class="sv" id="stFlags">0</div><div class="sl">RED FLAGS FOUND</div></div>
+      <div class="stat"><div class="sv" id="stStreak">0</div><div class="sl">BEST STREAK</div></div>
+      <div class="stat"><div class="sv" id="stTime">0s</div><div class="sl">TIME SURVIVED</div></div>
+    </div>
+    <div id="recap"><h3>📋 YOUR MISSED-FLAG REPORT CARD</h3><ul id="recapList"></ul></div>
+    <canvas id="sharecard" width="1200" height="630"></canvas>
+    <div class="btnrow">
+      <a class="minibtn" id="btnShareX" target="_blank" rel="noopener">𝕏 Share on X</a>
+      <a class="minibtn" id="btnShareFC" target="_blank" rel="noopener">🟣 Share on Farcaster</a>
+    </div>
+    <div class="btnrow">
+      <a class="minibtn" id="btnCard" download="scam-or-legit-score.png">⬇️ Download score card</a>
+      <button class="minibtn" id="btnAgain">↻ PLAY AGAIN</button>
+    </div>
+  </section>
+
+  <footer>
+    A poidh mini-game · built for <a href="https://poidh.xyz/base/bounty/1586" target="_blank" rel="noopener">poidh bounty #1586</a> · open source (MIT)<br>
+    All messages are fictional simulations. Stay safe out there. 🛡️
+  </footer>
+</div>
+
+<script>
+"use strict";
+/* ================= SCENARIO BANK — 24 hand-written scenarios =================
+   tier 1: classic scams · tier 2: crypto & social engineering · tier 3: AI-era deception
+   flags[].m = exact substring rendered in the card (from / subject / url / body) */
+const SCEN = [
+/* ---------------- TIER 1 — CLASSIC ---------------- */
+{ tier:1, chan:"email", icon:"✉️", label:"EMAIL",
+  from:"BCA-Security <alert@bca-secure-verify.xyz>", subject:"URGENT: Your account will be closed in 24 hours",
+  body:"Dear Customer,\n\nWe detected suspicious activity on your account. If you do not verify your identity within 24 hours, your account will be permanently closed.\n\nVerify now: bca-secure-verify.xyz/login\n\nEnter your card number, PIN and the OTP sent to your phone to complete verification.",
+  scam:true,
+  flags:[
+    {m:"bca-secure-verify.xyz", w:"The sender domain is a lookalike — a real bank emails from its own official domain, never a random .xyz clone."},
+    {m:"closed in 24 hours", w:"Urgency + threat of closure is the oldest pressure trick: it stops you thinking."},
+    {m:"card number, PIN and the OTP", w:"No bank will EVER ask for your PIN or OTP. Asking for them = scam, full stop."}],
+  explain:"A textbook bank phishing email: fake domain, a deadline threat, and a request for the three things a bank never asks for.",
+  tip:"Go to the bank yourself: open the official app or type the real address. Never verify through an emailed link." },
+{ tier:1, chan:"sms", icon:"💬", label:"TEXT MESSAGE",
+  from:"+62 812-4471-0093", subject:"",
+  body:"POS INDONESIA: Your parcel is held at the sorting center. Pay the Rp18.500 admin fee within 6 hours or it will be returned: pos-indo-reship.top/pay",
+  scam:true,
+  flags:[
+    {m:"pos-indo-reship.top", w:"The link goes to a throwaway .top domain, not the courier's official site."},
+    {m:"within 6 hours", w:"A tiny payment + a tight deadline = designed so you pay first and think later."},
+    {m:"admin fee", w:"Couriers don't collect surprise 'admin fees' by text-message link."}],
+  explain:"The 'held parcel' text is one of the most common smishing scams in Indonesia — the fee is small on purpose, and the payment page harvests your card details.",
+  tip:"Track parcels only inside the courier's official app. A texted payment link is not a tracking page." },
+{ tier:1, chan:"sms", icon:"💬", label:"TEXT MESSAGE",
+  from:"BANK-ALERT", subject:"",
+  body:"Your one-time code is 482 910. It expires in 5 minutes.\n\nWe will NEVER call or message you asking for this code. Anyone who asks for it is a scammer — hang up and report it.",
+  scam:false, flags:[],
+  explain:"This one is LEGIT — and it's the good kind of message. A real OTP text contains the code, an expiry, and a warning. It has no link, no phone number to call, and asks you for nothing.",
+  tip:"The code itself isn't the scam. The scam starts the moment a human asks you to read it out." },
+{ tier:1, chan:"dm", icon:"📩", label:"DIRECT MESSAGE · X",
+  from:"@BaseRewards_Official", subject:"",
+  body:"🎉 Congratulations! Your wallet is eligible for the $BASE community airdrop.\n\nConnect your wallet and sign the claim transaction before the window expires tonight: base-drop-claim.site\n\nUnclaimed tokens return to the treasury!",
+  scam:true,
+  flags:[
+    {m:"base-drop-claim.site", w:"The claim site is a freshly-made lookalike domain — official drops are announced and hosted on official channels."},
+    {m:"sign the claim transaction", w:"'Sign to claim' is how drainers empty wallets: the signature approves moving your tokens."},
+    {m:"expires tonight", w:"Fake deadline. Real airdrops don't vanish at midnight because a DM said so."}],
+  explain:"A wallet-drainer airdrop DM. The 'claim' signature is actually an approval that lets the scammer sweep your tokens.",
+  tip:"If an airdrop isn't announced on the project's verified official account, it doesn't exist. Never sign from a DM link." },
+{ tier:1, chan:"sms", icon:"💬", label:"TEXT MESSAGE",
+  from:"TOKOPEDIA", subject:"",
+  body:"Good news! Your order #INV/20261208/XXI has shipped with SiCepat, AWB 004928471133.\n\nTrack it anytime in the Tokopedia app under My Orders. No payment or action is needed.",
+  scam:false, flags:[],
+  explain:"LEGIT. A normal shipping notice: it names your order, gives a tracking number, points you to the app you already use, and asks for no money, no code and no click on a strange link.",
+  tip:"Not every message is a trap. The pattern of a legit notice: information only, action inside the official app." },
+{ tier:1, chan:"email", icon:"✉️", label:"EMAIL",
+  from:"billing@vendor-payments.net", subject:"OVERDUE: Invoice_9921 — immediate action required",
+  body:"Hello,\n\nYour payment of $1,240 is 14 days overdue. To avoid legal action, open the attached invoice and follow the payment instructions inside.\n\nAttachment: Invoice_9921.pdf.exe",
+  scam:true,
+  flags:[
+    {m:"Invoice_9921.pdf.exe", w:"A double extension: the real file type is .exe — a program, not a PDF. Opening it installs malware."},
+    {m:"avoid legal action", w:"Legal threats by email attachment are pressure theatre, not how billing disputes work."},
+    {m:"billing@vendor-payments.net", w:"A generic sender you've never done business with, invoicing you out of nowhere."}],
+  explain:"Malware-by-attachment. The 'invoice' is an executable disguised with a .pdf in its name.",
+  tip:"Never open attachments from unknown senders — and treat any file ending in .exe (however it's dressed up) as a program, not a document." },
+{ tier:1, chan:"sms", icon:"💬", label:"TEXT MESSAGE",
+  from:"+62 857-9902-3318", subject:"",
+  body:"SELAMAT!! Nomor Anda terpilih sebagai pemenang undian Rp50.000.000 🎉 Untuk pencairan dana, hubungi admin kami via WhatsApp dan transfer biaya administrasi Rp250.000 terlebih dahulu.",
+  scam:true,
+  flags:[
+    {m:"pemenang undian Rp50.000.000", w:"You can't win a lottery you never entered. A prize you didn't sign up for doesn't exist."},
+    {m:"transfer biaya administrasi Rp250.000 terlebih dahulu", w:"Real prizes never require you to pay a fee first. Pay-to-claim = the fee IS the scam."},
+    {m:"hubungi admin kami via WhatsApp", w:"Moving you to a private chat is how scammers work without oversight."}],
+  explain:"The classic prize scam: a life-changing win, a small 'admin fee' to unlock it — and the fee is the entire business model.",
+  tip:"Rule of thumb: if winning requires paying, you are not the winner. You are the product." },
+{ tier:1, chan:"email", icon:"✉️", label:"EMAIL",
+  from:"GitHub <noreply@github.com>", subject:"[GitHub] A new sign-in to your account",
+  body:"Hi hdr2804,\n\nWe noticed a new sign-in to your GitHub account from Chrome on Linux in Jakarta, Indonesia.\n\nIf this was you, no action is needed. If it wasn't, open github.com in your browser, go to Settings → Security, and change your password.",
+  scam:false, flags:[],
+  explain:"LEGIT. The sender domain is the real github.com, the alert matches how real sign-in alerts read, and instead of a 'reset here' link it tells you to navigate to the site yourself.",
+  tip:"Good security emails point you to the front door, not a side link. Copy that habit: always navigate yourself." },
+/* ---------------- TIER 2 — CRYPTO & SOCIAL ENGINEERING ---------------- */
+{ tier:2, chan:"dm", icon:"📩", label:"DIRECT MESSAGE · TELEGRAM",
+  from:"MetaMask Support ✓ (not really)", subject:"",
+  body:"Hello, this is MetaMask Support. We detected unusual activity on your wallet and it will be suspended.\n\nTo verify ownership, reply with your 12-word seed phrase. This is an automated security check — never share it with anyone else.",
+  scam:true,
+  flags:[
+    {m:"12-word seed phrase", w:"Your seed phrase IS your wallet. Anyone asking for it is stealing, whatever their name says."},
+    {m:"MetaMask Support", w:"Real wallet support never DMs you first, and a checkmark next to a typed name proves nothing."},
+    {m:"it will be suspended", w:"A self-custody wallet can't be 'suspended' by support — that's a bank concept used as a threat."}],
+  explain:"Seed-phrase phishing, the #1 way crypto wallets get emptied. The contradiction gives it away: 'share it with us, but never share it with anyone.'",
+  tip:"Seed phrase rule with zero exceptions: typed only into your own wallet app, only when YOU are restoring it. Never into a chat, form or website." },
+{ tier:2, chan:"social", icon:"📣", label:"SOCIAL POST",
+  from:"@YieldKingCrypto", subject:"",
+  body:"🚀 GUARANTEED 3% DAILY returns on USDT deposits. Zero risk, fully insured, audited team.\n\nDeposit today and double your money in 30 days. 400+ investors already earning. DM me 'START' to join before the pool fills!",
+  scam:true,
+  flags:[
+    {m:"GUARANTEED 3% DAILY", w:"3% daily is ~1,000%+ a year. Nothing legitimate pays that — 'guaranteed' high returns are the definition of a Ponzi."},
+    {m:"Zero risk", w:"There is no zero-risk yield. The phrase exists to switch off your skepticism."},
+    {m:"before the pool fills", w:"Manufactured scarcity: the pool never fills, but your deposit is forever."}],
+  explain:"A Ponzi yield offer. Early 'investors' are paid with later investors' deposits until the operator vanishes.",
+  tip:"Do the maths out loud: if 3% a day were real and risk-free, banks would be doing it, not Telegram accounts." },
+{ tier:2, chan:"email", icon:"✉️", label:"EMAIL",
+  from:"Coinbase <no-reply@coinbase.com>", subject:"You enabled the withdrawal address whitelist",
+  body:"Hi,\n\nYou turned on the withdrawal address whitelist for your account. From now on, crypto can only be withdrawn to addresses on your list.\n\nNew addresses you add will become active after 24 hours. If you didn't make this change, sign in at coinbase.com and contact support from inside your account.",
+  scam:false, flags:[],
+  explain:"LEGIT. A security-change confirmation from the real domain, describing a change and its delay window, with no link to click and no request for credentials or codes.",
+  tip:"Confirmations describe what already happened. Scams demand you do something right now." },
+{ tier:2, chan:"site", icon:"🌐", label:"WEBSITE",
+  from:"", subject:"Complete KYC to unlock your account",
+  url:"https://binance-verify-kyc.com/unlock",
+  body:"Your Binance account has been restricted due to incomplete verification.\n\nUpload a photo of your ID and a selfie holding it to unlock withdrawals within 10 minutes.",
+  scam:true,
+  flags:[
+    {m:"binance-verify-kyc.com", w:"The domain is a lookalike. The real exchange does KYC only inside its own app and official domain."},
+    {m:"selfie holding it", w:"An ID + selfie set is everything a criminal needs to open accounts in your name or pass KYC elsewhere."},
+    {m:"within 10 minutes", w:"A countdown on an identity request is pure pressure — real verification doesn't expire in minutes."}],
+  explain:"A fake KYC page harvesting identity documents — often worth more to criminals than the account itself.",
+  tip:"KYC happens in the app you downloaded from the official store. A search-result or texted 'KYC page' is a collection point." },
+{ tier:2, chan:"dm", icon:"📩", label:"DIRECT MESSAGE · INSTAGRAM",
+  from:"@mei.trades", subject:"",
+  body:"Hi love 💕 Remember me from the dating app? I stopped trading stocks, my uncle works at an exchange and his signals made me 40% this month.\n\nI can teach you step by step. Start with just $200 on this platform he uses, I'll guide you every night 😘",
+  scam:true,
+  flags:[
+    {m:"his signals made me 40% this month", w:"Romance + effortless profits is the pig-butchering formula: fatten you with fake gains, then slaughter the deposit."},
+    {m:"on this platform he uses", w:"The 'platform' is fake — deposits go in, withdrawals need ever-bigger 'taxes' first."},
+    {m:"Remember me from the dating app?", w:"Moving fast from dating app to investment mentor is the script, word for word."}],
+  explain:"Pig butchering: a long, warm romance that ends at a fake trading platform. The relationship is the funnel; the platform is the trap.",
+  tip:"Anyone who steers a romance toward investing is not a partner. They're a sales team with a script." },
+{ tier:2, chan:"sms", icon:"💬", label:"TEXT MESSAGE",
+  from:"WALLET", subject:"",
+  body:"You received 0.05 ETH from 0xD175…cA82F.\n\nYour new balance is visible in your wallet app. This is an automated notification — replies are not monitored.",
+  scam:false, flags:[],
+  explain:"LEGIT. A plain deposit notification: it reports a fact, shows a truncated address, asks for nothing, and links nowhere. Notifications that only inform are how real systems talk.",
+  tip:"Money arriving needs no action from you. Any message that says otherwise is selling the action." },
+{ tier:2, chan:"social", icon:"📣", label:"SOCIAL POST",
+  from:"Street poster photo", subject:"",
+  body:"📸 A printed poster on a lamppost:\n\nFREE MINT — 100 spots only!\nScan the QR code to mint your Genesis NFT now.\nNo website. No announcement. Just scan and mint before they're gone!",
+  scam:true,
+  flags:[
+    {m:"Scan the QR code", w:"A QR code hides its destination. Scanning a stranger's code is clicking a link you can't read."},
+    {m:"100 spots only", w:"FOMO on a lamppost: manufactured scarcity with zero verifiable source."},
+    {m:"No website. No announcement.", w:"It advertises its own red flags — no official channel exists to confirm any of it."}],
+  explain:"QR phishing ('quishing') in physical form: the code leads to a wallet-drainer mint page, and there's no official source to check against.",
+  tip:"Treat every QR like a shortened link from a stranger — because that's exactly what it is." },
+{ tier:2, chan:"dm", icon:"📩", label:"DIRECT MESSAGE · WHATSAPP",
+  from:"Recruiter — GlobalTasks", subject:"",
+  body:"Hi! Easy part-time work: earn $300/day just liking videos and following accounts. No experience needed, work from your phone.\n\nTo activate your task account, first purchase the $50 training kit. Your earnings dashboard unlocks immediately after!",
+  scam:true,
+  flags:[
+    {m:"earn $300/day just liking videos", w:"$300 a day for tapping 'like' is not a wage, it's bait. Real pay matches real work."},
+    {m:"purchase the $50 training kit", w:"Jobs pay you. Any 'job' that charges you first has one employee: you, paying."},
+    {m:"first purchase", w:"The kit is the product. The 'earnings dashboard' shows numbers that can never be withdrawn."}],
+  explain:"A task scam: fake easy earnings behind a pay-to-start gate, often followed by bigger 'unlock' fees for your own balance.",
+  tip:"Money flows employer → worker. If it flows the other way at any point, it's not a job." },
+/* ---------------- TIER 3 — AI-ERA DECEPTION ---------------- */
+{ tier:3, chan:"call", icon:"🎙️", label:"VOICE NOTE · TRANSCRIPT",
+  from:"WhatsApp voice note — 'Cucu' (Grandson)", subject:"",
+  body:"🎙️ \"Grandma, it's me… please don't panic. I lost my phone and I'm borrowing this one. I had an accident and I need Rp5.000.000 sent right now to this new number's account.\n\nPlease don't call my old number — just send it, and don't tell anyone yet, okay?\"",
+  scam:true,
+  flags:[
+    {m:"I lost my phone", w:"The excuse that explains the strange number AND blocks you from calling the real person."},
+    {m:"don't call my old number", w:"Isolating you from verification is the move. AI voice clones need you to not check."},
+    {m:"don't tell anyone yet", w:"Secrecy + urgency + a beloved voice: three pressure levers pulled at once."},
+    {m:"sent right now to this new number's account", w:"Money to a new account, immediately, is where the 'grandson' disappears."}],
+  explain:"An AI voice-clone emergency scam. Three cloned sentences from a social video are enough to fake a grandchild — the voice proves nothing anymore.",
+  tip:"Agree a family code word in advance. And always call back on the number YOU have saved, not the one that messaged you." },
+{ tier:3, chan:"dm", icon:"📩", label:"DIRECT MESSAGE · SLACK",
+  from:"Sarah — HR (new account)", subject:"",
+  body:"Hi! This is Sarah from HR — I lost access to my old account, this is my new one.\n\nWe're moving today's standup to a new tool. Join here: standup-meet.live/join and install the meeting plugin when it asks, it takes 10 seconds. Don't mention it in the main channel, IT is still migrating everyone.",
+  scam:true,
+  flags:[
+    {m:"this is my new one", w:"'New account, trust me' is how AI-assisted impersonators walk past your guard."},
+    {m:"install the meeting plugin", w:"The 'plugin' is the payload: malware dressed as a meeting tool."},
+    {m:"Don't mention it in the main channel", w:"Keeping it out of public channels keeps it away from anyone who'd spot the fake."},
+    {m:"standup-meet.live", w:"A lookalike meeting domain, registered for exactly this."}],
+  explain:"AI-era workplace impersonation: a cloned writing style, a plausible HR story, and a malicious 'plugin' — the modern version of the fake invoice.",
+  tip:"Verify people on a second channel you already trust. Real HR can survive you checking." },
+{ tier:3, chan:"social", icon:"📣", label:"LIVESTREAM POST",
+  from:"@ElonMuskLive_Official", subject:"",
+  body:"🔴 LIVE NOW: Elon announces the official X-Crypto giveaway!\n\nTo celebrate, we're doubling every deposit: send 0.1 BTC and receive 0.2 BTC back within minutes. Watch the live stream and use the address shown on screen. Limited to the first 5,000 participants!",
+  scam:true,
+  flags:[
+    {m:"send 0.1 BTC and receive 0.2 BTC back", w:"The doubling scam never died, it just got a deepfake livestream. Nobody doubles money for strangers."},
+    {m:"ElonMuskLive_Official", w:"A fan-page style handle posing as the man himself — check the actual verified account, not the display name."},
+    {m:"first 5,000 participants", w:"A fake cap to rush you past the obvious question: why would this exist?"}],
+  explain:"The celebrity doubling scam, upgraded with AI-generated video of a real person 'hosting' it. The stream is fake; the deposit address is very real.",
+  tip:"If a billionaire wanted to give money away, he would not need your deposit first." },
+{ tier:3, chan:"email", icon:"✉️", label:"EMAIL",
+  from:"OpenAI <receipts@openai.com>", subject:"Your ChatGPT Plus receipt",
+  body:"Hi,\n\nThanks for subscribing to ChatGPT Plus. Your card was charged $20.00 and your plan renews on January 9.\n\nYou can view this invoice and manage your subscription any time at chatgpt.com. This email was sent for your records — no action is required.",
+  scam:false, flags:[],
+  explain:"LEGIT. A plain receipt from the real domain: it confirms a charge you made, points you to the product itself for management, and explicitly asks for nothing.",
+  tip:"Receipts close loops; scams open them. 'No action required' is a sentence scammers rarely write." },
+{ tier:3, chan:"email", icon:"✉️", label:"EMAIL",
+  from:"IT Department <it@company-portal-secure.co>", subject:"Mandatory password reset — action required today",
+  body:"Dear colleague,\n\nAs part of our quarterly security policy, all staff must reset their password today. Our records show your account is still pending.\n\nPlease sign in with your current password at the employee portal to complete the reset: portal-secure-login.co\n\nThank you for helping keep our systems secure.",
+  scam:true,
+  flags:[
+    {m:"portal-secure-login.co", w:"The reset link leads to a lookalike portal that harvests your current password — flawless grammar included, because AI writes it now."},
+    {m:"it@company-portal-secure.co", w:"Your real IT department emails from the company domain, not a freshly-registered soundalike."},
+    {m:"reset their password today", w:"A same-day deadline on a credential reset is the pressure that makes smart people click."}],
+  explain:"AI-polished credential phishing: perfect spelling, professional tone — and a fake portal. Grammar is no longer a safety signal; AI fixed the scammers' spelling.",
+  tip:"Judge the destination, not the writing. Navigate to the real portal yourself, every time." },
+{ tier:3, chan:"call", icon:"📹", label:"VIDEO CALL · MEETING NOTES",
+  from:"Finance standup — auto-transcribed", subject:"",
+  body:"📹 On the video call, the CFO (face and voice on camera) instructs the finance lead:\n\n\"Wire the deposit to the vendor's NEW account ending 7714 today. The acquisition is confidential — don't discuss it with the team or confirm by email. I'll explain everything next week.\"",
+  scam:true,
+  flags:[
+    {m:"face and voice on camera", w:"Deepfakes do live video now. Seeing and hearing 'the CFO' is no longer proof — this exact setup stole $25M from a real firm."},
+    {m:"NEW account ending 7714", w:"Changed bank details are the payload of nearly every payment fraud."},
+    {m:"don't discuss it with the team or confirm by email", w:"Banning verification is the tell: real executives survive a confirmation call."}],
+  explain:"Deepfake-executive fraud (business email compromise, video edition). The instruction is real-time, on camera — and completely synthetic.",
+  tip:"Payment-detail changes get verified on a known number, out loud, with a second person. No exceptions for 'confidential'." },
+{ tier:3, chan:"call", icon:"📞", label:"PHONE CALL · SCRIPT",
+  from:"Your bank's fraud team — what they actually say", subject:"",
+  body:"\"This is your bank's fraud team. We're seeing suspicious transactions and we can help you secure your account.\n\nImportant: we will NEVER ask for your PIN, your full card number, or any one-time code. If anyone asks for those — even someone claiming to be us — hang up and call the number printed on the back of your card.\"",
+  scam:false, flags:[],
+  explain:"LEGIT — this is what a real fraud team sounds like. They define what they will never ask, and they send you to a number you can verify independently (the one on your card).",
+  tip:"A real bank teaches you how to distrust callers — including callers claiming to be the bank." },
+{ tier:3, chan:"social", icon:"📣", label:"SOCIAL POST",
+  from:"@TraderMike_AI", subject:"",
+  body:"I turned $250 into $9,400 in ONE WEEK with NeuroTrade AI 🤖📈\n\nScreenshot proof below: my dashboard before & after. The bot does everything, I just withdraw. Spots are limited because the team caps accounts — link in bio to grab yours before registration closes!",
+  scam:true,
+  flags:[
+    {m:"$250 into $9,400 in ONE WEEK", w:"A 37× weekly return is not an investment result, it's a marketing number."},
+    {m:"Screenshot proof below", w:"AI image generators make perfect fake dashboards in seconds. A screenshot is not evidence anymore."},
+    {m:"Spots are limited", w:"Artificial scarcity on a software bot — software doesn't run out of spots."},
+    {m:"link in bio", w:"The funnel always ends at an unregulated deposit page."}],
+  explain:"An AI-trading-bot testimonial ad: AI-generated 'proof', impossible returns, and a deposit page waiting in the bio.",
+  tip:"In the AI era, screenshots prove someone can generate screenshots. Returns you can't verify independently don't exist." }
+];
+</script>
+
+<script>
+"use strict";
+/* ================= ENGINE ================= */
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+
+const state = {
+  queue:[], round:0, score:0, lives:3, streak:0, bestStreak:0,
+  correct:0, played:0, flagsFound:0, flagsSeen:0, missed:[],
+  cur:null, timeLeft:0, timeLimit:20, raf:null, lastTs:0, phase:"idle", startTs:0,
+  found:new Set(), segData:[]
+};
+let best = 0; try{ best = parseInt(localStorage.getItem("sol_best")||"0",10)||0; }catch(e){}
+
+const CHANCLS = { email:"chan-email", sms:"chan-sms", dm:"chan-dm", site:"chan-site", call:"chan-call", social:"chan-social" };
+
+function show(id){ ["start","game","end"].forEach(s=>$(s).classList.toggle("on", s===id)); $("hud").classList.toggle("on", id==="game"); }
+function floatPts(txt, x, y){ const f=$("floatpts"); f.textContent=txt; f.style.left=(x-20)+"px"; f.style.top=(y-46)+"px"; f.classList.remove("go"); void f.offsetWidth; f.classList.add("go"); }
+function updateHUD(){
+  $("score").textContent = state.score;
+  $("lives").textContent = "❤️".repeat(state.lives) + "🖤".repeat(Math.max(0,3-state.lives));
+  $("bestline").textContent = "BEST " + Math.max(best, state.score);
+  $("streak").textContent = state.streak>=2 ? "🔥 STREAK ×" + state.streak : "";
+  $("roundtxt").textContent = "ROUND " + Math.min(state.round,15) + "/15 · TIER " + (state.cur?state.cur.tier:"–");
+}
+
+function startGame(){
+  state.queue = [1,2,3].flatMap(t => shuffle(SCEN.filter(s=>s.tier===t)).slice(0,5));
+  state.round=0; state.score=0; state.lives=3; state.streak=0; state.bestStreak=0;
+  state.correct=0; state.played=0; state.flagsFound=0; state.flagsSeen=0; state.missed=[];
+  state.startTs = Date.now();
+  show("game");
+  nextRound();
+}
+
+function nextRound(){
+  state.round++;
+  state.cur = state.queue[state.round-1];
+  state.phase = "verdict"; state.found = new Set();
+  renderCard(false);
+  $("huntbar").classList.remove("on"); $("feedback").classList.remove("on");
+  $("btnScam").disabled = $("btnLegit").disabled = false;
+  state.timeLimit = state.cur.tier===3 ? 15 : 20;
+  state.timeLeft = state.timeLimit;
+  updateHUD(); drawTimer();
+  cancelAnimationFrame(state.raf); state.lastTs = 0;
+  state.raf = requestAnimationFrame(tick);
+  window.scrollTo({top:0});
+}
+
+function tick(ts){
+  if(state.phase!=="verdict") return;
+  if(!state.lastTs) state.lastTs = ts;
+  const dt = (ts - state.lastTs)/1000; state.lastTs = ts;
+  state.timeLeft -= dt;
+  if(state.timeLeft<=0){ state.timeLeft=0; drawTimer(); return answer(null); }
+  drawTimer();
+  state.raf = requestAnimationFrame(tick);
+}
+function drawTimer(){
+  const pct = Math.max(0, state.timeLeft/state.timeLimit*100);
+  $("timerbar").style.width = pct+"%";
+  $("timerbar").className = pct<30 ? "low" : "";
+  $("timerbar").id = "timerbar";
+  $("timertxt").textContent = Math.ceil(state.timeLeft)+"s";
+}
+
+/* ---------- card rendering (plain + hunt-tokenised) ---------- */
+function segmentsOf(s){
+  const segs = [];
+  if(s.from) segs.push({key:"from", text:s.from});
+  if(s.subject) segs.push({key:"subj", text:s.subject});
+  if(s.url) segs.push({key:"url", text:s.url});
+  segs.push({key:"body", text:s.body});
+  return segs;
+}
+function tokenize(text){
+  const parts = text.split(/(\s+)/); let pos=0; const toks=[];
+  for(const p of parts){ if(p==="") continue; toks.push({t:p, start:pos, end:pos+p.length, word:/\S/.test(p)}); pos+=p.length; }
+  return toks;
+}
+function renderCard(hunt){
+  const s = state.cur;
+  $("chanbar").className = "chanbar " + CHANCLS[s.chan];
+  $("chanbar").textContent = s.icon + " " + s.label + (s.tier===3 ? " · AI ERA" : s.tier===2 ? " · SOCIAL ENGINEERING" : "");
+  const segs = segmentsOf(s); state.segData = [];
+  // from
+  $("fromline").style.display = s.from ? "" : "none";
+  $("subjline").style.display = s.subject ? "" : "none";
+  $("urlbar").style.display = s.url ? "" : "none";
+  const targets = { from:$("fromline"), subj:$("subjline"), url:$("urlbar"), body:$("msgtext") };
+  for(const seg of segs){
+    const el = targets[seg.key]; const data = { key:seg.key, text:seg.text, toks:tokenize(seg.text), flagToks:{} };
+    state.segData.push(data);
+    if(!hunt){
+      if(seg.key==="from") el.innerHTML = "From: <b>" + esc(seg.text) + "</b>";
+      else el.innerHTML = esc(seg.text);
+    } else {
+      // map flags to token ranges in this segment
+      s.flags.forEach((f,fi)=>{
+        const idx = seg.text.indexOf(f.m); if(idx<0) return;
+        const end = idx + f.m.length;
+        const tis = data.toks.map((t,ti)=>({t,ti})).filter(x=>x.t.word && x.t.start<end && x.t.end>idx).map(x=>x.ti);
+        if(tis.length) data.flagToks[fi] = tis;
+      });
+      let html = seg.key==="from" ? "From: " : "";
+      data.toks.forEach((t,ti)=>{
+        if(!t.word){ html += esc(t.t); return; }
+        let cls = "w";
+        for(const fi in data.flagToks){ if(data.flagToks[fi].includes(ti)){ if(state.found.has(+fi)) cls += " flagspot found"; } }
+        html += '<span class="' + cls + '" data-seg="' + seg.key + '" data-ti="' + ti + '">' + esc(t.t) + "</span>";
+      });
+      el.innerHTML = html;
+    }
+  }
+  const bubbleCls = s.chan==="sms" ? "msgtext bubble" : s.chan==="dm" ? "msgtext bubble dm" : s.chan==="call" ? "msgtext bubble call" : "msgtext";
+  $("msgtext").className = bubbleCls;
+  $("card").classList.remove("pop"); void $("card").offsetWidth; $("card").classList.add("pop");
+}
+
+/* ---------- answering ---------- */
+function answer(saidScam){
+  if(state.phase!=="verdict") return;
+  state.phase = "feedback";
+  cancelAnimationFrame(state.raf);
+  $("btnScam").disabled = $("btnLegit").disabled = true;
+  const s = state.cur; state.played++;
+  const timedOut = saidScam===null;
+  const right = !timedOut && (saidScam === s.scam);
+  let gained = 0;
+  if(right){
+    state.correct++; state.streak++; state.bestStreak = Math.max(state.bestStreak, state.streak);
+    const timeBonus = Math.round(50 * state.timeLeft/state.timeLimit);
+    const streakBonus = Math.min(Math.max(0,state.streak-1)*10, 50);
+    gained = 100 + timeBonus + streakBonus; state.score += gained;
+    if(s.scam){ // → red-flag hunt first
+      state.phase = "hunt"; state.flagsSeen += s.flags.length;
+      $("huntcount").textContent = "0/" + s.flags.length;
+      $("huntbar").classList.add("on");
+      renderCard(true);
+      updateHUD();
+      const r = $("card").getBoundingClientRect();
+      floatPts("+"+gained, r.left + r.width/2, r.top + 90);
+      return;
+    }
+  } else {
+    state.streak = 0; state.lives--;
+    $("card").classList.add("shake");
+    if(s.scam) s.flags.forEach(f => state.missed.push({m:f.m, w:f.w, chan:s.label}));
+  }
+  updateHUD();
+  showFeedback(right, timedOut, gained);
+}
+
+function showFeedback(right, timedOut, gained){
+  const s = state.cur;
+  const fb = $("feedback"); fb.className = "on " + (right ? "good" : "bad");
+  let title;
+  if(timedOut) title = "⏰ TIME'S UP!";
+  else if(right && s.scam) title = "🚨 SCAM — CAUGHT IT!";
+  else if(right) title = "✅ LEGIT — GOOD CALL!";
+  else if(s.scam) title = "💸 YOU GOT SCAMMED!";
+  else title = "🚩 FALSE ALARM!";
+  $("fbTitle").innerHTML = esc(title) + (gained ? ' <span class="pts">+' + gained + " pts</span>" : "");
+  let html = esc(s.explain);
+  if(s.scam){
+    html += '<ul class="flaglist">' + s.flags.map((f,i)=>{
+      const found = state.found.has(i);
+      return "<li>" + (found ? "✅" : "❌") + " <b>" + esc(f.m) + "</b> — " + esc(f.w) + "</li>";
+    }).join("") + "</ul>";
+  }
+  html += '<div class="tip">🛡️ ' + esc(s.tip) + "</div>";
+  $("fbBody").innerHTML = html;
+  $("btnNext").textContent = (state.lives<=0 || state.round>=15) ? "SEE YOUR RANK 🏆" : "NEXT →";
+  window.scrollTo({top:document.body.scrollHeight, behavior:"smooth"});
+}
+
+/* ---------- flag hunt interactions ---------- */
+document.addEventListener("click", e=>{
+  const w = e.target.closest ? e.target.closest(".w") : null;
+  if(!w || state.phase!=="hunt") return;
+  const seg = state.segData.find(d=>d.key===w.dataset.seg); if(!seg) return;
+  const ti = +w.dataset.ti; const s = state.cur;
+  let hit = -1;
+  for(const fi in seg.flagToks){ if(seg.flagToks[fi].includes(ti) && !state.found.has(+fi)){ hit = +fi; break; } }
+  if(hit>=0){
+    state.found.add(hit); state.flagsFound++; state.score += 15;
+    seg.flagToks[hit].forEach(t2=>{
+      const el = document.querySelector('.w[data-seg="' + seg.key + '"][data-ti="' + t2 + '"]');
+      if(el) el.classList.add("flagspot","found");
+    });
+    $("huntcount").textContent = state.found.size + "/" + s.flags.length;
+    const r = w.getBoundingClientRect(); floatPts("+15", r.left + r.width/2, r.top);
+    if(state.found.size >= s.flags.length) finishHunt();
+  } else {
+    w.style.transition = "transform .07s"; w.style.transform = "translateX(2px)";
+    setTimeout(()=>{ w.style.transform = ""; }, 90);
+  }
+  updateHUD();
+});
+function finishHunt(){
+  if(state.phase!=="hunt") return;
+  state.phase = "feedback";
+  const s = state.cur;
+  // reveal missed flags + record them
+  state.segData.forEach(seg=>{
+    for(const fi in seg.flagToks){
+      if(!state.found.has(+fi)){
+        seg.flagToks[fi].forEach(t2=>{
+          const el = document.querySelector('.w[data-seg="' + seg.key + '"][data-ti="' + t2 + '"]');
+          if(el) el.classList.add("flagspot","missed");
+        });
+      }
+    }
+  });
+  s.flags.forEach((f,i)=>{ if(!state.found.has(i)) state.missed.push({m:f.m, w:f.w, chan:s.label}); });
+  $("huntbar").classList.remove("on");
+  showFeedback(true, false, 0);
+}
+$("btnHuntDone").addEventListener("click", finishHunt);
+
+/* ---------- end game ---------- */
+function endGame(){
+  state.phase = "done";
+  cancelAnimationFrame(state.raf);
+  if(state.score > best){ best = state.score; try{ localStorage.setItem("sol_best", String(best)); }catch(e){} }
+  const mins = Math.floor((Date.now()-state.startTs)/1000);
+  const acc = state.played ? Math.round(state.correct/state.played*100) : 0;
+  let rank, emoji;
+  if(state.score < 700){ rank="Fresh Prey"; emoji="🐣"; }
+  else if(state.score < 1300){ rank="Cautious Clicker"; emoji="🐢"; }
+  else if(state.score < 1900){ rank="Scam Spotter"; emoji="🔎"; }
+  else if(state.score < 2400){ rank="Fraud Fighter"; emoji="🛡️"; }
+  else { rank="Scam Slayer"; emoji="⚔️"; }
+  $("rankEmoji").textContent = emoji;
+  $("rankName").textContent = rank;
+  $("finalScore").textContent = state.score + " pts";
+  $("stAcc").textContent = acc + "%";
+  $("stFlags").textContent = state.flagsFound + "/" + state.flagsSeen;
+  $("stStreak").textContent = "×" + state.bestStreak;
+  $("stTime").textContent = mins + "s";
+  const recap = $("recap");
+  if(state.missed.length){
+    recap.classList.add("on");
+    $("recapList").innerHTML = state.missed.slice(0,8).map(m =>
+      "<li><b>" + esc(m.m) + "</b> (" + esc(m.chan) + ") — " + esc(m.w) + "</li>").join("");
+  } else recap.classList.remove("on");
+  drawShareCard(rank, emoji, acc, mins);
+  const shareTxt = "I scored " + state.score + " pts and earned the rank " + rank + " " + emoji +
+    " on SCAM OR LEGIT? — the AI scam detection game. Accuracy " + acc + "%, red flags found " +
+    state.flagsFound + "/" + state.flagsSeen + ". Can you beat me?";
+  const url = "https://hdr2804.github.io/scam-detection-game/";
+  $("btnShareX").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(shareTxt) + "&url=" + encodeURIComponent(url);
+  $("btnShareFC").href = "https://warpcast.com/~/compose?text=" + encodeURIComponent(shareTxt) + "&embeds[]=" + encodeURIComponent(url);
+  show("end");
+  window.scrollTo({top:0});
+}
+function drawShareCard(rank, emoji, acc, mins){
+  const cv = $("sharecard"), ctx = cv.getContext("2d");
+  const g = ctx.createLinearGradient(0,0,1200,630);
+  g.addColorStop(0,"#1d2650"); g.addColorStop(1,"#0b0e1a");
+  ctx.fillStyle = g; ctx.fillRect(0,0,1200,630);
+  ctx.strokeStyle = "#ffd23e"; ctx.lineWidth = 10; ctx.strokeRect(18,18,1164,594);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ff4d5e"; ctx.font = "900 64px system-ui, sans-serif";
+  ctx.fillText("SCAM OR LEGIT?", 600, 118);
+  ctx.font = "110px system-ui, sans-serif"; ctx.fillText(emoji, 600, 258);
+  ctx.fillStyle = "#eef1ff"; ctx.font = "900 72px system-ui, sans-serif";
+  ctx.fillText(rank.toUpperCase(), 600, 356);
+  ctx.fillStyle = "#ffd23e"; ctx.font = "900 96px system-ui, sans-serif";
+  ctx.fillText(state.score + " PTS", 600, 472);
+  ctx.fillStyle = "#9aa3c7"; ctx.font = "700 34px system-ui, sans-serif";
+  ctx.fillText("Accuracy " + acc + "%  ·  Red flags " + state.flagsFound + "/" + state.flagsSeen + "  ·  Best streak ×" + state.bestStreak, 600, 538);
+  ctx.fillStyle = "#4da3ff"; ctx.font = "700 30px system-ui, sans-serif";
+  ctx.fillText("hdr2804.github.io/scam-detection-game · POIDH Bounty #1586", 600, 586);
+  cv.style.display = "block";
+  $("btnCard").href = cv.toDataURL("image/png");
+}
+
+/* ---------- wiring ---------- */
+$("btnStart").addEventListener("click", startGame);
+$("btnAgain").addEventListener("click", startGame);
+$("btnScam").addEventListener("click", ()=>answer(true));
+$("btnLegit").addEventListener("click", ()=>answer(false));
+$("btnNext").addEventListener("click", ()=>{
+  if(state.lives<=0 || state.round>=15) endGame(); else nextRound();
+});
+
+/* ---------- demo mode for screenshots: ?demo=1 ---------- */
+if(new URLSearchParams(location.search).has("demo")){
+  startGame();
+  state.queue[0] = SCEN.find(s=>s.chan==="call" && s.tier===3);
+  state.round = 0; state.score = 350; state.streak = 4; state.bestStreak = 4; state.lives = 3;
+  nextRound();
+  state.round = 11; state.timeLeft = 9; cancelAnimationFrame(state.raf);
+  drawTimer(); updateHUD();
+  $("roundtxt").textContent = "ROUND 11/15 · TIER 3";
+}
+</script>
+</body>
+</html>
